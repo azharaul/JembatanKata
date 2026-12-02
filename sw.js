@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jembatankata-shell-v2';
+const CACHE_NAME = 'jembatankata-shell-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -16,7 +16,10 @@ const APP_SHELL = [
   '/src/app.js',
   '/src/speech.js',
   '/src/audio/noise-monitor.js',
+  '/src/audio/siren-detector.js',
   '/src/deaf/mode1-controller.js',
+  '/src/alerts/queue-matcher.js',
+  '/src/alerts/mode3-controller.js',
   '/src/vision/camera-guide.js',
   '/src/vision/mode2-controller.js',
 ];

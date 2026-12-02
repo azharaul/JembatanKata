@@ -1,6 +1,7 @@
 import { createSpeechController } from './speech.js';
 import { initMode2 } from './vision/mode2-controller.js';
 import { initMode1 } from './deaf/mode1-controller.js';
+import { initMode3 } from './alerts/mode3-controller.js';
 
 const STORAGE_KEY = 'jembatankata_prefs_v1';
 
@@ -104,6 +105,14 @@ function initApp() {
   applyContrast(Boolean(prefs.highContrast));
   applyRate(prefs.speechRate || 1);
 
+  const visionGreetingToggle = document.getElementById('visionGreetingToggle');
+  if (visionGreetingToggle) {
+    visionGreetingToggle.checked = Boolean(prefs.visionGreeting);
+    visionGreetingToggle.addEventListener('change', () => {
+      savePrefs({ visionGreeting: visionGreetingToggle.checked });
+    });
+  }
+
   document.querySelectorAll('[data-size]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const size = btn.dataset.size || 'normal';
@@ -135,6 +144,7 @@ function initApp() {
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mode2 = null;
   let mode1 = null;
+  let mode3 = null;
 
   const showMode = (id, { updateHash = true, focus = true } = {}) => {
     const validId = modeIds.includes(id) ? id : null;
@@ -142,6 +152,7 @@ function initApp() {
     if (backHomeBtn) backHomeBtn.hidden = !validId;
     if (validId !== 'vision') mode2?.stop();
     if (validId !== 'deaf') mode1?.stop();
+    if (validId !== 'alerts') mode3?.stop();
     panels.forEach((p) => {
       p.hidden = p.id !== validId;
     });
@@ -161,6 +172,7 @@ function initApp() {
         const panel = document.getElementById(validId);
         panel?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
         panel?.querySelector('h2')?.focus({ preventScroll: true });
+        if (validId === 'vision') mode2?.onOpen?.();
       }
     }
   };
@@ -207,61 +219,17 @@ function initApp() {
     onLocalUsed: () => updateTrustMode('local'),
   });
 
-  // Mode 3: Queue & Siren alerts
-  const queueInput = document.getElementById('queueInput');
-  const alertScreen = document.getElementById('alertScreen');
-  const focusAlert = () => {
-    alertScreen.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'center' });
-    alertScreen.focus({ preventScroll: true });
-  };
-
-  document.getElementById('queueDemo')?.addEventListener('click', () => {
-    const number = queueInput.value.trim().toUpperCase() || 'A-024';
-    alertScreen.classList.remove('is-urgent');
-    alertScreen.classList.add('is-called');
-    alertScreen.replaceChildren();
-    const h3 = document.createElement('h3');
-    h3.textContent = 'Nomor antrean Anda dipanggil';
-    const p = document.createElement('p');
-    p.textContent = 'Silakan menuju loket pelayanan sekarang.';
-    const num = document.createElement('div');
-    num.className = 'queue-number';
-    num.textContent = number;
-    alertScreen.append(h3, p, num);
-    focusAlert();
-    vibrate([180, 100, 180, 100, 350]);
-    speech.speak(`Nomor antrean ${number}, silakan menuju loket pelayanan.`);
-  });
-
-  document.getElementById('sirenDemo')?.addEventListener('click', () => {
-    alertScreen.classList.remove('is-called');
-    alertScreen.classList.add('is-urgent');
-    alertScreen.replaceChildren();
-    const h3 = document.createElement('h3');
-    h3.textContent = 'Peringatan darurat';
-    const p = document.createElement('p');
-    p.textContent = 'Simulasi sirine aktif. Ikuti arahan petugas menuju jalur evakuasi terdekat.';
-    alertScreen.append(h3, p);
-    focusAlert();
-    vibrate([500, 200, 500, 200, 900]);
-    speech.speak('Peringatan darurat. Ikuti arahan petugas dan menuju jalur evakuasi terdekat.');
-  });
-
-  document.getElementById('clearAlert')?.addEventListener('click', () => {
-    alertScreen.classList.remove('is-urgent', 'is-called');
-    alertScreen.replaceChildren();
-    const h3 = document.createElement('h3');
-    h3.textContent = 'Siap memantau';
-    const p = document.createElement('p');
-    p.textContent = 'Panggilan antrean atau peringatan sirine akan tampil di sini.';
-    alertScreen.append(h3, p);
-    vibrate(0);
-    speech.stop();
+  mode3 = initMode3({
+    speech,
+    vibrate,
+    onAiUsed: () => updateTrustMode('ai'),
+    onLocalUsed: () => updateTrustMode('local'),
   });
 
   window.addEventListener('pagehide', () => {
     mode1?.stop();
     mode2?.stop();
+    mode3?.stop();
     speech.stop();
   });
 }

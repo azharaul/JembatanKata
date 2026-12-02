@@ -1,6 +1,19 @@
 /**
- * On-device Web Audio noise filtering and SNR clarity analysis for Mode 1.
+ * On-device Web Audio noise filtering and SNR clarity analysis for Mode 1 and Mode 3.
  */
+
+export function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = String(reader.result || '');
+      const idx = result.indexOf(',');
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca rekaman suara.'));
+    reader.readAsDataURL(blob);
+  });
+}
 
 export function computeRmsDb(samples) {
   if (!samples || samples.length === 0) return -100;
@@ -67,10 +80,16 @@ export function assessAudioClarity({ rmsDb, speechRatio, noiseFloorDb = -58 }) {
 }
 
 /**
- * Start a non-outputting Web Audio pipeline (highpass 120 Hz + lowpass 3800 Hz)
- * to monitor speech clarity and optionally share microphone stream.
+ * Open a non-outputting Web Audio pipeline and emit periodic time + frequency frames.
  */
-export async function startMicAudioMonitor({ useNoiseFilter = true, onClarity } = {}) {
+export async function openMicAnalyser({
+  fftSize = 1024,
+  intervalMs = 650,
+  highpassHz = 20,
+  lowpassHz = 18000,
+  noiseSuppression = true,
+  onFrame,
+} = {}) {
   if (!navigator.mediaDevices?.getUserMedia) {
     return null;
   }
@@ -78,7 +97,7 @@ export async function startMicAudioMonitor({ useNoiseFilter = true, onClarity } 
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
-      noiseSuppression: Boolean(useNoiseFilter),
+      noiseSuppression: Boolean(noiseSuppression),
       echoCancellation: true,
       autoGainControl: true,
     },
@@ -89,21 +108,23 @@ export async function startMicAudioMonitor({ useNoiseFilter = true, onClarity } 
   let timer = null;
   let highPass = null;
   let lowPass = null;
-  let noiseFloorDb = -58;
 
   if (AudioCtx) {
     ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      await ctx.resume().catch(() => {});
+    }
     const source = ctx.createMediaStreamSource(stream);
     highPass = ctx.createBiquadFilter();
     highPass.type = 'highpass';
-    highPass.frequency.value = useNoiseFilter ? 120 : 20;
+    highPass.frequency.value = highpassHz;
 
     lowPass = ctx.createBiquadFilter();
     lowPass.type = 'lowpass';
-    lowPass.frequency.value = useNoiseFilter ? 3800 : 18000;
+    lowPass.frequency.value = lowpassHz;
 
     const analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
+    analyser.fftSize = fftSize;
 
     source.connect(highPass);
     highPass.connect(lowPass);
@@ -115,21 +136,20 @@ export async function startMicAudioMonitor({ useNoiseFilter = true, onClarity } 
     timer = setInterval(() => {
       analyser.getFloatTimeDomainData(timeBuf);
       analyser.getByteFrequencyData(freqBuf);
-      const rmsDb = computeRmsDb(timeBuf);
-      if (rmsDb < noiseFloorDb + 4 && rmsDb > -85) {
-        noiseFloorDb = noiseFloorDb * 0.9 + rmsDb * 0.1;
-      }
-      const speechRatio = estimateSpeechBandRatio(freqBuf, ctx.sampleRate, analyser.fftSize);
-      const clarity = assessAudioClarity({ rmsDb, speechRatio, noiseFloorDb });
-      onClarity?.(clarity);
-    }, 650);
+      onFrame?.({
+        timeBuf,
+        freqBuf,
+        sampleRate: ctx.sampleRate,
+        fftSize: analyser.fftSize,
+      });
+    }, intervalMs);
   }
 
   return {
     stream,
-    setNoiseFilter(enabled) {
-      if (highPass) highPass.frequency.value = enabled ? 120 : 20;
-      if (lowPass) lowPass.frequency.value = enabled ? 3800 : 18000;
+    setFilters({ highpassHz: nextHigh, lowpassHz: nextLow }) {
+      if (highPass && typeof nextHigh === 'number') highPass.frequency.value = nextHigh;
+      if (lowPass && typeof nextLow === 'number') lowPass.frequency.value = nextLow;
     },
     stop() {
       if (timer) clearInterval(timer);
@@ -137,5 +157,42 @@ export async function startMicAudioMonitor({ useNoiseFilter = true, onClarity } 
       stream.getTracks().forEach((t) => t.stop());
       ctx?.close().catch(() => {});
     },
+  };
+}
+
+/**
+ * Start a non-outputting Web Audio pipeline (highpass 120 Hz + lowpass 3800 Hz)
+ * to monitor speech clarity and optionally share microphone stream.
+ */
+export async function startMicAudioMonitor({ useNoiseFilter = true, onClarity } = {}) {
+  let noiseFloorDb = -58;
+  const analyserHandle = await openMicAnalyser({
+    fftSize: 1024,
+    intervalMs: 650,
+    highpassHz: useNoiseFilter ? 120 : 20,
+    lowpassHz: useNoiseFilter ? 3800 : 18000,
+    noiseSuppression: Boolean(useNoiseFilter),
+    onFrame: ({ timeBuf, freqBuf, sampleRate, fftSize }) => {
+      const rmsDb = computeRmsDb(timeBuf);
+      if (rmsDb < noiseFloorDb + 4 && rmsDb > -85) {
+        noiseFloorDb = noiseFloorDb * 0.9 + rmsDb * 0.1;
+      }
+      const speechRatio = estimateSpeechBandRatio(freqBuf, sampleRate, fftSize);
+      const clarity = assessAudioClarity({ rmsDb, speechRatio, noiseFloorDb });
+      onClarity?.(clarity);
+    },
+  });
+
+  if (!analyserHandle) return null;
+
+  return {
+    stream: analyserHandle.stream,
+    setNoiseFilter(enabled) {
+      analyserHandle.setFilters({
+        highpassHz: enabled ? 120 : 20,
+        lowpassHz: enabled ? 3800 : 18000,
+      });
+    },
+    stop: analyserHandle.stop,
   };
 }

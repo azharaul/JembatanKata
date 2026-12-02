@@ -226,23 +226,37 @@
     <section id="alerts" class="workspace-panel" hidden aria-labelledby="alertsTitle">
       <div class="section-head">
         <h2 id="alertsTitle" tabindex="-1">Pantau panggilan antrean</h2>
-        <p>Masukkan nomor antrean lalu uji tampilan panggilan besar, getar, dan suara.</p>
+        <p id="alertMonitorStatus" aria-live="polite">Masukkan nomor antrean Anda, lalu tekan Mulai pantau mikrofon.</p>
       </div>
 
-      <div class="row" style="align-items:flex-end;margin-bottom:var(--space-md)">
-        <div class="field">
-          <label for="queueInput">Nomor antrean Anda</label>
-          <input id="queueInput" value="A-024" maxlength="12" autocomplete="off" placeholder="A-024">
-        </div>
-        <button type="button" id="queueDemo" class="btn btn--primary">Simulasikan panggilan</button>
-        <button type="button" id="sirenDemo" class="btn btn--urgent">Peringatan sirine</button>
-        <button type="button" id="clearAlert" class="btn">Bersihkan</button>
+      <div class="field" style="margin-bottom:var(--space-md)">
+        <label for="queueInput">Nomor antrean Anda</label>
+        <input id="queueInput" value="A-024" maxlength="12" autocomplete="off" placeholder="A-024">
+      </div>
+
+      <div class="action-pair" style="margin-bottom:var(--space-md)">
+        <button type="button" id="alertListenBtn" class="btn btn--primary btn--large">Mulai pantau mikrofon</button>
+        <button type="button" id="stopAlertListenBtn" class="btn btn--large" disabled>Hentikan pemantauan</button>
       </div>
 
       <div id="alertScreen" class="alert-plate" tabindex="-1" aria-live="assertive" aria-atomic="true">
         <h3>Siap memantau</h3>
         <p>Panggilan antrean atau peringatan sirine akan tampil di sini.</p>
       </div>
+
+      <button type="button" id="clearAlert" class="btn" style="margin-top:var(--space-sm)" hidden>Bersihkan peringatan</button>
+
+      <details class="disclosure">
+        <summary>Simulasi uji coba dan status sensor</summary>
+        <div class="disclosure-body">
+          <div class="row" style="margin-bottom:var(--space-sm)">
+            <button type="button" id="queueDemo" class="btn">Simulasikan panggilan</button>
+            <button type="button" id="sirenDemo" class="btn btn--urgent">Peringatan sirine</button>
+          </div>
+          <p id="alertHeardText" class="helper-line" aria-live="polite">Belum ada panggilan suara atau sirine terdeteksi.</p>
+          <span class="trust-item"><i id="alertMicDot" class="live-dot" aria-hidden="true"></i><span id="sirenMonitorText">Detektor sirine dan antrean siap di perangkat.</span></span>
+        </div>
+      </details>
     </section>
   </main>
 
@@ -281,6 +295,7 @@
         <label class="toggle"><input id="voiceGuideToggle" type="checkbox" checked> Panduan suara posisi kamera</label>
         <label class="toggle"><input id="autoCaptureToggle" type="checkbox" checked> Potret otomatis saat posisi pas</label>
         <label class="toggle"><input id="autoReadToggle" type="checkbox" checked> Bacakan ringkasan otomatis</label>
+        <label class="toggle"><input id="visionGreetingToggle" type="checkbox"> Sapaan suara saat pemindai dibuka</label>
         <label class="toggle"><input id="detailModeToggle" type="checkbox"> Pembacaan sangat rinci</label>
       </div>
     </div>

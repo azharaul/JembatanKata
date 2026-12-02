@@ -13,7 +13,7 @@ Asisten komunikasi inklusif untuk penyandang tunanetra, low-vision, dan tunarung
   - Transkripsi suara Bahasa Indonesia via Web Speech API dengan *fallback* perekam audio ke **Gemini Transcribe** (`/api/transcribe`) bagi browser yang belum mendukung Web Speech API.
   - Penyederhanaan kalimat medis dan birokrasi secara *real-time* melalui **Gemini API** (`/api/simplify`) beserta poin tindakan singkat.
   - Filter suara percakapan (`300-3400 Hz`) dan deteksi kebisingan *on-device* lewat Web Audio API untuk memicu peringatan saat suara kurang jelas, serta balasan teks-ke-suara dan putar layar 180 derajat.
-- **Mode 3 — Pantau Panggilan Antrean (`#alerts`)**: simulasi panggilan nomor antrean kontras tinggi, peringatan darurat, getaran perangkat, dan suara.
+- **Mode 3 — Pantau Panggilan Antrean (`#alerts`)**: pemantauan mikrofon lokal berkelanjutan untuk mencocokkan panggilan nomor antrean Indonesia (angka maupun ejaan kata) + analisis spektrum FFT Web Audio *on-device* untuk mendeteksi sirine darurat, lengkap dengan layar kontras tinggi, getaran, serta simulasi uji coba.
 - **Aksesibilitas & PWA**: ukuran teks (`A`, `A+`, `A++`), tema kontras tinggi, kecepatan suara, navigasi keyboard (`Alt+1/2/3`, `Esc`), dukungan pembaca layar, font *self-hosted* (`fonts/`), ikon PWA (`icons/`), serta pembatasan *rate limit* per IP dan validasi `Origin` pada `/api/*`.
 
 ## Menjalankan Secara Lokal
@@ -43,6 +43,8 @@ Buka `http://127.0.0.1:3000`.
 ```bash
 npm test
 ```
+
+Untuk verifikasi perangkat nyata (TalkBack Android, VoiceOver iOS, dan uji kamera di loket pelayanan), lihat [panduan uji aksesibilitas](docs/uji-aksesibilitas.md).
 
 ## Deploy ke Vercel
 

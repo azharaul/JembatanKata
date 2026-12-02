@@ -1,4 +1,4 @@
-import { startMicAudioMonitor } from '../audio/noise-monitor.js';
+import { blobToBase64, startMicAudioMonitor } from '../audio/noise-monitor.js';
 
 const DEAF_DEMOS = {
   clinic: {
@@ -18,19 +18,6 @@ const DEAF_DEMOS = {
     unclearReason: '',
   },
 };
-
-function blobToBase64(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const result = String(reader.result || '');
-      const idx = result.indexOf(',');
-      resolve(idx >= 0 ? result.slice(idx + 1) : result);
-    };
-    reader.onerror = () => reject(new Error('Gagal membaca rekaman suara.'));
-    reader.readAsDataURL(blob);
-  });
-}
 
 export function initMode1({ speech, onAiUsed, onLocalUsed }) {
   const el = {

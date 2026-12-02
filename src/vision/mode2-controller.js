@@ -66,6 +66,7 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
     voiceGuideToggle: document.getElementById('voiceGuideToggle'),
     autoCaptureToggle: document.getElementById('autoCaptureToggle'),
     autoReadToggle: document.getElementById('autoReadToggle'),
+    visionGreetingToggle: document.getElementById('visionGreetingToggle'),
     detailModeToggle: document.getElementById('detailModeToggle'),
     sampleSelect: document.getElementById('sampleSelect'),
     scanDemo: document.getElementById('scanDemo'),
@@ -542,6 +543,14 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
   });
 
   return {
+    onOpen: () => {
+      if (el.visionGreetingToggle?.checked) {
+        speech.speak(
+          'Mode pemindai dokumen aktif. Pilih Pindai dengan kamera atau Pilih foto dokumen.',
+          { interrupt: false, preferAi: false },
+        );
+      }
+    },
     stop: () => {
       clearDemoTimers();
       stopCamera();
