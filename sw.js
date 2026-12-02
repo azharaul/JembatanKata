@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jembatankata-shell-v3';
+const CACHE_NAME = 'jembatankata-shell-v4';
 const APP_SHELL = [
   '/',
   '/index.html',

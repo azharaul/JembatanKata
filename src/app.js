@@ -39,8 +39,8 @@ function initApp() {
     if (!trustModeLabel) return;
     trustModeLabel.textContent =
       mode === 'ai'
-        ? 'Gemini AI aktif (pemrosesan tanpa simpan)'
-        : 'Mode lokal siap (AI Gemini tersedia)';
+        ? 'Gemini AI aktif • Tanpa simpan data'
+        : 'Mode lokal siap • Tanpa simpan data';
   };
 
   // Settings dialog
@@ -140,6 +140,8 @@ function initApp() {
   const modeIds = ['vision', 'deaf', 'alerts'];
   const homeSection = document.getElementById('home');
   const backHomeBtn = document.getElementById('backHomeBtn');
+  const deafSubNav = document.getElementById('deafSubNav');
+  const subTabs = [...document.querySelectorAll('#deafSubNav .sub-tab')];
   const panels = modeIds.map((id) => document.getElementById(id)).filter(Boolean);
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mode2 = null;
@@ -150,6 +152,15 @@ function initApp() {
     const validId = modeIds.includes(id) ? id : null;
     if (homeSection) homeSection.hidden = Boolean(validId);
     if (backHomeBtn) backHomeBtn.hidden = !validId;
+    if (deafSubNav) {
+      const inDeafGroup = validId === 'deaf' || validId === 'alerts';
+      deafSubNav.hidden = !inDeafGroup;
+      subTabs.forEach((tab) => {
+        const active = tab.dataset.open === validId;
+        tab.setAttribute('aria-pressed', String(active));
+        tab.classList.toggle('btn--primary', active);
+      });
+    }
     if (validId !== 'vision') mode2?.stop();
     if (validId !== 'deaf') mode1?.stop();
     if (validId !== 'alerts') mode3?.stop();
@@ -165,12 +176,11 @@ function initApp() {
     }
 
     if (focus) {
+      window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
       if (!validId) {
-        window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
         document.getElementById('welcome')?.focus({ preventScroll: true });
       } else {
         const panel = document.getElementById(validId);
-        panel?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
         panel?.querySelector('h2')?.focus({ preventScroll: true });
         if (validId === 'vision') mode2?.onOpen?.();
       }

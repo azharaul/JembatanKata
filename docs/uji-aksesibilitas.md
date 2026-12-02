@@ -8,15 +8,16 @@ Uji melalui URL HTTPS (mis. hasil deploy Vercel) agar izin kamera dan mikrofon b
 
 - **Beranda (`#home`)**:
   - Pastikan *skip link* `Langsung ke konten utama` terbaca pertama kali saat navigasi fokus.
-  - Pastikan urutan baca dimulai dari **Baca dokumen bersuara (`#vision`)**, lalu **Baca ucapan petugas (`#deaf`)**, lalu **Pantau panggilan antrean (`#alerts`)**.
+  - Pastikan halaman beranda tampil ringkas dengan hanya 2 kartu besar 1-ketuk: **Mode Teman Tuli (`Dengarkan`)** dan **Mode Teman Tunanetra (`Baca Teks`)** agar seluruh kartu utama pas di layar ponsel tanpa menggulir panjang.
   - Pastikan tombol **Pengaturan** membuka dialog modal, tombol **Tutup** mengembalikan fokus ke tombol **Pengaturan**, dan opsi ukuran teks (`A`, `A+`, `A++`), kontras tinggi, serta **Sapaan suara saat pemindai dibuka** terbaca jelas.
-- **Mode 1 — Baca dokumen bersuara (`#vision`)**:
+- **Mode Teman Tunanetra — Baca Teks (`#vision`)**:
   - Pastikan dua tombol utama (**Pindai dengan kamera** dan **Pilih foto dokumen**) terfokus berurutan dengan target sentuh minimal `48px`.
   - Pastikan `#qualityPlate` (`role="status"`, `aria-live="polite"`) membacakan perubahan status cahaya/ketajaman tanpa bertabrakan terus-menerus.
   - Setelah dokumen dipindai, pastikan fokus berpindah ke judul hasil ringkasan (`#summaryHeading`), dan tombol kontrol audio (`Bacakan ringkasan`, `Jeda suara`, `Bacakan teks lengkap`, `Salin teks`, `Pindai ulang`) memiliki label yang jelas.
-- **Mode 2 — Baca ucapan petugas (`#deaf`)**:
+- **Mode Teman Tuli — Ucapan & Antrean (`#deaf` / `#alerts`)**:
+  - Uji navigasi tab atas (`Ucapan petugas` dan `Antrean & sirine`) yang mudah dijangkau dengan satu ibu jari di ponsel.
   - Uji penekanan tombol **Mulai dengarkan**, keterbacaan `#transcript`, `#unclearBadge`, panel **Versi ringkas AI** (`#simpleText` dan poin tindakan), serta fitur **Putar layar 180 derajat** saat menghadap petugas loket.
-- **Mode 3 — Pantau panggilan antrean (`#alerts`)**:
+- **Tab Antrean & Sirine (`#alerts`)**:
   - Pastikan kolom `#queueInput` terlabeli `Nomor antrean Anda`, status `#alertMonitorStatus` diumumkan melalui `aria-live`, dan saat peringatan aktif (`is-called` / `is-urgent`), tombol **Bersihkan peringatan** muncul tepat di bawah kartu peringatan.
 
 ## 2. Uji Lapangan di Ruang Publik (RS, Stasiun, Loket)

@@ -16,8 +16,11 @@
   --color-urgent-bg: oklch(36% 0.17 27); --color-urgent-ink: oklch(99% 0.004 27);
   --color-warning-bg: oklch(88% 0.13 82); --color-warning-ink: oklch(16% 0.014 262);
   --color-scanner-bg: oklch(13% 0.014 262); --color-scanner-ink: oklch(97% 0.005 250);
+  --color-mode-ink: oklch(99.5% 0.003 250);
+  --color-deaf-bg: oklch(44% 0.21 264); --color-deaf-hover: oklch(37% 0.20 264); --color-deaf-chip: oklch(31% 0.16 264);
+  --color-vision-bg: oklch(48% 0.155 50); --color-vision-hover: oklch(40% 0.145 50); --color-vision-chip: oklch(34% 0.12 50);
   --font-display: "Chivo Mono", ui-monospace, monospace; --font-body: var(--font-display); --font-outlier: var(--font-body);
-  --radius-card: 0; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
+  --radius-card: 0; --radius-tile: 18px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
   --shadow-card: 0 24px 40px -24px oklch(8% 0.01 260 / 0.6);
   --tracking-display: -0.03em; --display-weight: 800;
 }

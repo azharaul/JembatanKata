@@ -2,18 +2,16 @@
 
 Asisten komunikasi inklusif untuk penyandang tunanetra, low-vision, dan tunarungu di ruang publik (rumah sakit, stasiun, dan loket pelayanan).
 
-## Fitur Utama
+## Fitur Utama (Antarmuka 2 Mode 1-Ketuk *Mobile-First*)
 
-- **Mode 1 — Baca dan Dengarkan Dokumen (`#vision`)**:
+- **Mode Teman Tuli (`Dengarkan` → `#deaf` & `#alerts`)**:
+  - **Ucapan petugas (`#deaf`)**: transkripsi suara Bahasa Indonesia via Web Speech API + *fallback* **Gemini Transcribe** (`/api/transcribe`), penyederhanaan istilah medis/birokrasi secara *real-time* via **Gemini API** (`/api/simplify`), filter suara `300-3400 Hz` dan deteksi kebisingan Web Audio *on-device*, balasan teks-ke-suara, serta putar layar 180 derajat.
+  - **Antrean & sirine (`#alerts`)**: tab terpadu untuk pemantauan mikrofon berkelanjutan yang mencocokkan nomor antrean Indonesia (angka maupun ejaan kata) + analisis FFT Web Audio *on-device* untuk mendeteksi sirine darurat, lengkap dengan layar kontras tinggi, getaran, serta simulasi uji coba.
+- **Mode Teman Tunanetra (`Baca Teks` → `#vision`)**:
   - Kamera langsung dengan panduan kualitas on-device (cek pencahayaan gelap/silau, deteksi buram, dan potret otomatis).
   - Unggah foto dokumen atau tempel gambar (`Ctrl+V`) untuk dibaca oleh **Gemini API** (`/api/analyze-document`) secara *stateless* tanpa penyimpanan di server.
   - Output terstruktur berbahasa Indonesia: ringkasan singkat, poin penting (tanggal, jam, lokasi, syarat dokumen), peringatan bila bagian buram/terpotong, teks lengkap OCR, serta pembacaan suara Bahasa Indonesia alami via **Gemini TTS** (`/api/tts`) dengan kontrol kecepatan (`0.85x`, `1.0x`, `1.2x`).
   - Contoh dokumen bawaan untuk uji coba offline tanpa kamera atau API key.
-- **Mode 2 — Baca Ucapan Petugas (`#deaf`)**:
-  - Transkripsi suara Bahasa Indonesia via Web Speech API dengan *fallback* perekam audio ke **Gemini Transcribe** (`/api/transcribe`) bagi browser yang belum mendukung Web Speech API.
-  - Penyederhanaan kalimat medis dan birokrasi secara *real-time* melalui **Gemini API** (`/api/simplify`) beserta poin tindakan singkat.
-  - Filter suara percakapan (`300-3400 Hz`) dan deteksi kebisingan *on-device* lewat Web Audio API untuk memicu peringatan saat suara kurang jelas, serta balasan teks-ke-suara dan putar layar 180 derajat.
-- **Mode 3 — Pantau Panggilan Antrean (`#alerts`)**: pemantauan mikrofon lokal berkelanjutan untuk mencocokkan panggilan nomor antrean Indonesia (angka maupun ejaan kata) + analisis spektrum FFT Web Audio *on-device* untuk mendeteksi sirine darurat, lengkap dengan layar kontras tinggi, getaran, serta simulasi uji coba.
 - **Aksesibilitas & PWA**: ukuran teks (`A`, `A+`, `A++`), tema kontras tinggi, kecepatan suara, navigasi keyboard (`Alt+1/2/3`, `Esc`), dukungan pembaca layar, font *self-hosted* (`fonts/`), ikon PWA (`icons/`), serta pembatasan *rate limit* per IP dan validasi `Origin` pada `/api/*`.
 
 ## Menjalankan Secara Lokal

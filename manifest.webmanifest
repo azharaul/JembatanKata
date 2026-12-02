@@ -1,8 +1,8 @@
 {
   "name": "JembatanKata AI",
   "short_name": "JembatanKata",
-  "description": "Asisten komunikasi inklusif tunanetra dan tunarungu di ruang publik dengan pemindai dokumen Gemini AI.",
-  "start_url": "/#vision",
+  "description": "Asisten komunikasi inklusif dengan Mode Teman Tuli dan Mode Teman Tunanetra berbasis Gemini AI.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#eef0f4",

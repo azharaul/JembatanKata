@@ -15,13 +15,6 @@
 <body>
   <a class="skip-link" href="#main">Langsung ke konten utama</a>
 
-  <div class="topline">
-    <div class="container topline-inner">
-      <span class="trust-item"><i class="live-dot" aria-hidden="true"></i><span id="trustModeLabel">Mode lokal siap (pemindai Gemini tersedia)</span></span>
-      <span>Privasi terjaga: data tidak disimpan di server</span>
-    </div>
-  </div>
-
   <header class="container masthead">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
@@ -31,52 +24,74 @@
       </div>
       <div>
         <p class="brand-title">JembatanKata AI</p>
-        <p class="brand-subtitle">Asisten tunanetra dan tunarungu di ruang publik</p>
+        <p class="brand-subtitle">Asisten tunanetra &amp; tunarungu</p>
       </div>
     </div>
 
     <div class="masthead-actions">
-      <button type="button" id="backHomeBtn" class="btn" data-home hidden>Ganti mode</button>
+      <button type="button" id="backHomeBtn" class="btn" data-home hidden>Kembali</button>
       <button type="button" id="openSettingsBtn" class="btn" aria-haspopup="dialog" aria-controls="settingsDialog">Pengaturan</button>
     </div>
   </header>
 
   <main id="main" class="container app-main">
-    <section id="home" aria-labelledby="welcome">
-      <div class="home-intro">
-        <h1 id="welcome" tabindex="-1">Pilih satu bantuan.</h1>
-        <p>Tiga mode sederhana untuk membaca dokumen, menyimak ucapan petugas, atau memantau nomor antrean.</p>
+    <section id="home" class="home-screen" aria-labelledby="welcome">
+      <h1 id="welcome" class="home-prompt" tabindex="-1">Pilih mode bantuan (1 ketuk)</h1>
+
+      <div class="mode-cards">
+        <article class="mode-tile mode-tile--deaf">
+          <div class="mode-tile-top">
+            <span class="mode-tile-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="2" width="6" height="11" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/>
+              </svg>
+            </span>
+            <span class="mode-tile-badge">Mode Teman Tuli</span>
+          </div>
+          <div class="mode-tile-heading">
+            <h2>
+              <button type="button" class="mode-tile-trigger" data-open="deaf" aria-describedby="descDeaf">Dengarkan</button>
+            </h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </div>
+          <p id="descDeaf" class="mode-tile-desc">Ubah suara petugas &amp; antrean menjadi teks besar, lalu balas bersuara.</p>
+        </article>
+
+        <article class="mode-tile mode-tile--vision">
+          <div class="mode-tile-top">
+            <span class="mode-tile-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </span>
+            <span class="mode-tile-badge">Mode Teman Tunanetra</span>
+          </div>
+          <div class="mode-tile-heading">
+            <h2>
+              <button type="button" class="mode-tile-trigger" data-open="vision" aria-describedby="descVision">Baca Teks</button>
+            </h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </div>
+          <p id="descVision" class="mode-tile-desc">Pindai surat, papan petunjuk &amp; formulir menjadi suara AI.</p>
+        </article>
       </div>
 
-      <div class="mode-rows">
-        <article class="mode-row mode-row--featured">
-          <span class="mode-code" aria-hidden="true">01</span>
-          <div class="mode-row-body">
-            <h2>Baca dokumen bersuara</h2>
-            <p id="descVision">Untuk tunanetra: foto surat atau formulir lalu dengarkan ringkasannya dengan suara Bahasa Indonesia.</p>
-          </div>
-          <button type="button" class="btn btn--primary" data-open="vision" aria-describedby="descVision">Buka pemindai</button>
-        </article>
-
-        <article class="mode-row">
-          <span class="mode-code" aria-hidden="true">02</span>
-          <div class="mode-row-body">
-            <h2>Baca ucapan petugas</h2>
-            <p id="descDeaf">Untuk tunarungu: ubah ucapan petugas menjadi teks jelas lalu ketik balasan bersuara.</p>
-          </div>
-          <button type="button" class="btn" data-open="deaf" aria-describedby="descDeaf">Buka ucapan</button>
-        </article>
-
-        <article class="mode-row">
-          <span class="mode-code" aria-hidden="true">03</span>
-          <div class="mode-row-body">
-            <h2>Pantau panggilan antrean</h2>
-            <p id="descAlerts">Tampilkan panggilan nomor antrean besar di layar disertai getaran dan peringatan darurat.</p>
-          </div>
-          <button type="button" class="btn" data-open="alerts" aria-describedby="descAlerts">Buka antrean</button>
-        </article>
-      </div>
+      <p class="trust-pill">
+        <i class="live-dot" aria-hidden="true"></i>
+        <span id="trustModeLabel">Mode lokal siap • Tanpa simpan data</span>
+      </p>
     </section>
+
+    <nav id="deafSubNav" class="sub-tabs" aria-label="Pilihan Mode Teman Tuli" hidden>
+      <button type="button" class="btn sub-tab" data-open="deaf" aria-pressed="true">Ucapan petugas</button>
+      <button type="button" class="btn sub-tab" data-open="alerts" aria-pressed="false">Antrean &amp; sirine</button>
+    </nav>
 
     <section id="vision" class="workspace-panel" hidden aria-labelledby="visionTitle">
       <div class="section-head">
