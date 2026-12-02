@@ -1,24 +1,8 @@
 import { createSpeechController } from './speech.js';
 import { initMode2 } from './vision/mode2-controller.js';
+import { initMode1 } from './deaf/mode1-controller.js';
 
 const STORAGE_KEY = 'jembatankata_prefs_v1';
-
-const DEAF_DEMOS = {
-  clinic: {
-    original:
-      'Silakan melakukan verifikasi kepesertaan terlebih dahulu, kemudian mengambil nomor antrean untuk pemeriksaan di poliklinik penyakit dalam. Mohon siapkan kartu identitas dan kartu BPJS.',
-    simple:
-      'Periksa KTP dan kartu BPJS Anda. Ambil nomor antrean untuk berobat di Poli Penyakit Dalam.',
-    unclear: true,
-  },
-  station: {
-    original:
-      'Perhatian kepada seluruh penumpang kereta api tujuan Yogyakarta, keberangkatan yang semula dijadwalkan pukul 14.20 mengalami keterlambatan sekitar lima belas menit. Penumpang dipersilakan menunggu di peron tiga.',
-    simple:
-      'Kereta ke Yogyakarta terlambat sekitar 15 menit. Kereta berangkat dari peron 3. Mohon menunggu.',
-    unclear: false,
-  },
-};
 
 function loadPrefs() {
   try {
@@ -55,7 +39,7 @@ function initApp() {
     trustModeLabel.textContent =
       mode === 'ai'
         ? 'Gemini AI aktif (pemrosesan tanpa simpan)'
-        : 'Mode lokal siap (pemindai Gemini tersedia)';
+        : 'Mode lokal siap (AI Gemini tersedia)';
   };
 
   // Settings dialog
@@ -150,12 +134,14 @@ function initApp() {
   const panels = modeIds.map((id) => document.getElementById(id)).filter(Boolean);
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mode2 = null;
+  let mode1 = null;
 
   const showMode = (id, { updateHash = true, focus = true } = {}) => {
     const validId = modeIds.includes(id) ? id : null;
     if (homeSection) homeSection.hidden = Boolean(validId);
     if (backHomeBtn) backHomeBtn.hidden = !validId;
     if (validId !== 'vision') mode2?.stop();
+    if (validId !== 'deaf') mode1?.stop();
     panels.forEach((p) => {
       p.hidden = p.id !== validId;
     });
@@ -209,128 +195,16 @@ function initApp() {
     showMode(null, { updateHash: false, focus: false });
   }
 
-  // Mode 2 (now option 01): Gemini Vision OCR & Guided Document Scanner
   mode2 = initMode2({
     speech,
     onAiUsed: () => updateTrustMode('ai'),
     onLocalUsed: () => updateTrustMode('local'),
   });
 
-  // Mode 1 (option 02): Deaf / Hard-of-hearing assistant
-  const recognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const transcriptEl = document.getElementById('transcript');
-  const comparisonEl = document.getElementById('comparison');
-  const originalTextEl = document.getElementById('originalText');
-  const simpleTextEl = document.getElementById('simpleText');
-  const unclearBadge = document.getElementById('unclearBadge');
-  const micStatus = document.getElementById('micStatus');
-  const micDot = document.getElementById('micDot');
-  const listenBtn = document.getElementById('listenBtn');
-  const stopListenBtn = document.getElementById('stopListen');
-  const noiseToggle = document.getElementById('noiseToggle');
-  const simplifyToggle = document.getElementById('simplifyToggle');
-  const isolationEl = document.getElementById('isolation');
-  const replyText = document.getElementById('replyText');
-  const speakStatus = document.getElementById('speakStatus');
-
-  let recognition = null;
-  if (recognitionCtor) {
-    recognition = new recognitionCtor();
-    recognition.lang = 'id-ID';
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.onresult = (event) => {
-      transcriptEl.textContent = [...event.results].map((r) => r[0].transcript).join(' ');
-      comparisonEl.hidden = true;
-      unclearBadge.hidden = true;
-    };
-    recognition.onerror = (event) => {
-      micStatus.textContent =
-        event.error === 'not-allowed'
-          ? 'Izin mikrofon ditolak. Gunakan contoh percakapan.'
-          : `Transkripsi berhenti: ${event.error}`;
-      micDot?.classList.remove('on');
-      stopListenBtn.disabled = true;
-    };
-    recognition.onend = () => {
-      micStatus.textContent = 'Mikrofon belum aktif';
-      micDot?.classList.remove('on');
-      stopListenBtn.disabled = true;
-    };
-  }
-
-  listenBtn?.addEventListener('click', () => {
-    if (!recognition) {
-      micStatus.textContent = 'Web Speech API tidak didukung browser ini. Gunakan contoh.';
-      return;
-    }
-    try {
-      recognition.start();
-      stopListenBtn.disabled = false;
-      micStatus.textContent = 'Mendengarkan dalam Bahasa Indonesia';
-      micDot?.classList.add('on');
-    } catch {
-      micStatus.textContent = 'Mikrofon sedang aktif atau tidak tersedia.';
-    }
-  });
-
-  stopListenBtn?.addEventListener('click', () => recognition?.stop());
-
-  document.querySelectorAll('[data-sim]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const demo = DEAF_DEMOS[btn.dataset.sim];
-      if (!demo) return;
-      transcriptEl.textContent = demo.original;
-      originalTextEl.textContent = demo.original;
-      simpleTextEl.textContent = demo.simple;
-      comparisonEl.hidden = !simplifyToggle.checked;
-      unclearBadge.hidden = !demo.unclear;
-      micStatus.textContent = 'Contoh percakapan aktif. Mikrofon tidak digunakan.';
-      isolationEl.textContent = noiseToggle.checked
-        ? 'Isolasi suara petugas aktif (simulasi).'
-        : 'Isolasi suara petugas nonaktif.';
-      transcriptEl.focus({ preventScroll: true });
-    });
-  });
-
-  noiseToggle?.addEventListener('change', (e) => {
-    isolationEl.textContent = e.target.checked
-      ? 'Isolasi suara petugas aktif (simulasi).'
-      : 'Isolasi suara petugas nonaktif.';
-  });
-
-  simplifyToggle?.addEventListener('change', (e) => {
-    comparisonEl.hidden = !e.target.checked || !originalTextEl.textContent;
-  });
-
-  document.querySelectorAll('[data-phrase]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      replyText.value = btn.dataset.phrase || '';
-      replyText.removeAttribute('aria-invalid');
-    });
-  });
-
-  document.getElementById('speakReply')?.addEventListener('click', async () => {
-    const text = replyText.value.trim();
-    if (!text) {
-      replyText.setAttribute('aria-invalid', 'true');
-      speakStatus.textContent = 'Tulis atau pilih frasa balasan terlebih dahulu.';
-      replyText.focus();
-      return;
-    }
-    replyText.removeAttribute('aria-invalid');
-    speakStatus.textContent = 'Menyiapkan suara Bahasa Indonesia...';
-    const ok = await speech.speak(text);
-    speakStatus.textContent = ok
-      ? 'Membacakan balasan dalam Bahasa Indonesia.'
-      : 'Suara Bahasa Indonesia tidak tersedia saat offline tanpa paket suara perangkat.';
-  });
-
-  document.getElementById('rotateBtn')?.addEventListener('click', (e) => {
-    const rotated = !document.body.classList.contains('rotated');
-    document.body.classList.toggle('rotated', rotated);
-    e.currentTarget.setAttribute('aria-pressed', String(rotated));
-    e.currentTarget.textContent = rotated ? 'Kembalikan layar' : 'Putar layar 180 derajat';
+  mode1 = initMode1({
+    speech,
+    onAiUsed: () => updateTrustMode('ai'),
+    onLocalUsed: () => updateTrustMode('local'),
   });
 
   // Mode 3: Queue & Siren alerts
@@ -386,8 +260,8 @@ function initApp() {
   });
 
   window.addEventListener('pagehide', () => {
-    recognition?.stop();
-    mode2.stop();
+    mode1?.stop();
+    mode2?.stop();
     speech.stop();
   });
 }

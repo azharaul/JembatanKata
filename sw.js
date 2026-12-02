@@ -1,13 +1,22 @@
-const CACHE_NAME = 'jembatankata-shell-v1';
+const CACHE_NAME = 'jembatankata-shell-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
+  '/icons/icon.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/apple-touch-icon.png',
+  '/fonts/chivo-mono-latin.woff2',
+  '/fonts/chivo-mono-latin-ext.woff2',
+  '/styles/fonts.css',
   '/styles/tokens.css',
   '/styles/base.css',
   '/styles/app.css',
   '/src/app.js',
   '/src/speech.js',
+  '/src/audio/noise-monitor.js',
+  '/src/deaf/mode1-controller.js',
   '/src/vision/camera-guide.js',
   '/src/vision/mode2-controller.js',
 ];

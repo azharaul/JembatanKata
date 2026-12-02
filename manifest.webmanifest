@@ -3,8 +3,35 @@
   "short_name": "JembatanKata",
   "description": "Asisten komunikasi inklusif tunanetra dan tunarungu di ruang publik dengan pemindai dokumen Gemini AI.",
   "start_url": "/#vision",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#eef0f4",
   "theme_color": "#1a2033",
-  "lang": "id"
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

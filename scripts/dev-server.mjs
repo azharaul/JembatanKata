@@ -4,6 +4,8 @@ import { join, extname, resolve, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import analyzeDocumentHandler from '../api/analyze-document.js';
 import ttsHandler from '../api/tts.js';
+import simplifyHandler from '../api/simplify.js';
+import transcribeHandler from '../api/transcribe.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -19,7 +21,16 @@ const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
 };
+
+const API_ROUTES = new Map([
+  ['/api/analyze-document', analyzeDocumentHandler],
+  ['/api/tts', ttsHandler],
+  ['/api/simplify', simplifyHandler],
+  ['/api/transcribe', transcribeHandler],
+]);
 
 function loadEnvFile(filename) {
   const filePath = join(ROOT, filename);
@@ -49,10 +60,11 @@ const PORT = Number(process.env.PORT || 3000);
 const server = createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
-  if (urlPath === '/api/analyze-document') {
+  const apiHandler = API_ROUTES.get(urlPath);
+  if (apiHandler) {
     try {
-      await analyzeDocumentHandler(req, res);
-    } catch (err) {
+      await apiHandler(req, res);
+    } catch {
       res.statusCode = 500;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify({ ok: false, errorCode: 'SERVER_ERROR', message: 'Terjadi kesalahan server lokal.' }));
@@ -60,20 +72,13 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  if (urlPath === '/api/tts') {
-    try {
-      await ttsHandler(req, res);
-    } catch (err) {
-      res.statusCode = 500;
-      res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ ok: false, errorCode: 'SERVER_ERROR', message: 'Terjadi kesalahan TTS lokal.' }));
-    }
-    return;
-  }
-
   const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const allowedExact = new Set(['index.html', 'manifest.webmanifest', 'sw.js']);
-  const allowedPrefix = relPath.startsWith('styles/') || relPath.startsWith('src/');
+  const allowedPrefix =
+    relPath.startsWith('styles/') ||
+    relPath.startsWith('src/') ||
+    relPath.startsWith('icons/') ||
+    relPath.startsWith('fonts/');
   const safePath = normalize(join(ROOT, relPath));
   if (!safePath.startsWith(ROOT) || (!allowedExact.has(relPath) && !allowedPrefix)) {
     res.statusCode = 403;

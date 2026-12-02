@@ -7,9 +7,9 @@
   <meta name="description" content="JembatanKata AI membantu penyandang tunanetra dan tunarungu membaca dokumen dengan Gemini AI, menyimak ucapan petugas, dan memantau antrean di ruang publik.">
   <title>JembatanKata AI: Asisten Komunikasi Inklusif</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="styles/app.css">
 </head>
 <body>
@@ -177,12 +177,14 @@
 
       <div id="comparison" class="comparison-grid" hidden>
         <article class="comparison-box">
-          <h3>Ucapan asli</h3>
-          <p id="originalText"></p>
+          <h3>Versi ringkas AI</h3>
+          <p id="simpleText"></p>
+          <ul id="actionPointsList" class="action-points" hidden></ul>
+          <p id="simplifyStatus" class="helper-line" style="margin-top:var(--space-xs);margin-bottom:0" aria-live="polite"></p>
         </article>
         <article class="comparison-box">
-          <h3>Versi ringkas</h3>
-          <p id="simpleText"></p>
+          <h3>Ucapan asli</h3>
+          <p id="originalText"></p>
         </article>
       </div>
 
@@ -212,10 +214,10 @@
             <button type="button" class="btn" data-sim="station">Pengumuman stasiun</button>
           </div>
           <div class="toggle-list">
-            <label class="toggle"><input id="noiseToggle" type="checkbox"> Peredam bising AI (simulasi)</label>
-            <label class="toggle"><input id="simplifyToggle" type="checkbox" checked> Tampilkan versi ringkas istilah medis</label>
+            <label class="toggle"><input id="noiseToggle" type="checkbox" checked> Peredam bising Web Audio (300-3400 Hz)</label>
+            <label class="toggle"><input id="simplifyToggle" type="checkbox" checked> Sederhanakan istilah medis dan birokrasi dengan AI</label>
           </div>
-          <p id="isolation" class="helper-line" aria-live="polite">Isolasi suara petugas nonaktif.</p>
+          <p id="isolation" class="helper-line" aria-live="polite">Peredam bising Web Audio siap saat mikrofon aktif.</p>
           <span class="trust-item"><i id="micDot" class="live-dot" aria-hidden="true"></i><span>Status mikrofon</span></span>
         </div>
       </details>
