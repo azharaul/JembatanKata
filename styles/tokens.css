@@ -7,18 +7,18 @@
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(95.5% 0.006 250); --color-paper-2: oklch(91% 0.009 250); --color-paper-3: oklch(99.5% 0.005 250);
-  --color-ink: oklch(16% 0.014 262); --color-ink-2: oklch(29% 0.014 262); --color-muted: oklch(42% 0.016 260);
-  --color-rule: oklch(78% 0.012 250); --color-ink-rule: oklch(34% 0.014 262);
-  --color-accent: oklch(48% 0.22 264); --color-accent-2: oklch(81% 0.16 82); --color-accent-ink: oklch(99.5% 0.003 250); --color-focus: oklch(48% 0.22 264);
+  --color-paper: #eef0f4; --color-paper-2: #e0e4ed; --color-paper-3: #fbfcfe;
+  --color-ink: #1a2033; --color-ink-2: #313b59; --color-muted: oklch(42% 0.016 260);
+  --color-rule: #c5cbd7; --color-ink-rule: #313b59;
+  --color-accent: #313b59; --color-accent-2: #f5c249; --color-accent-ink: #fbfcfe; --color-focus: #313b59;
   --color-error: oklch(46% 0.19 27); --color-error-bg: oklch(94% 0.035 27); --color-success: oklch(44% 0.13 150); --color-live: oklch(56% 0.17 148);
-  --color-plate-bg: oklch(16% 0.014 262); --color-plate-ink: oklch(97% 0.005 250); --color-plate-muted: oklch(78% 0.012 250);
+  --color-plate-bg: #1a2033; --color-plate-ink: oklch(97% 0.005 250); --color-plate-muted: oklch(78% 0.012 250);
   --color-urgent-bg: oklch(36% 0.17 27); --color-urgent-ink: oklch(99% 0.004 27);
-  --color-warning-bg: oklch(88% 0.13 82); --color-warning-ink: oklch(16% 0.014 262);
+  --color-warning-bg: #f5c249; --color-warning-ink: #1a2033;
   --color-scanner-bg: oklch(13% 0.014 262); --color-scanner-ink: oklch(97% 0.005 250);
   --color-mode-ink: oklch(99.5% 0.003 250);
-  --color-deaf-bg: oklch(44% 0.21 264); --color-deaf-hover: oklch(37% 0.20 264); --color-deaf-chip: oklch(31% 0.16 264);
-  --color-vision-bg: oklch(48% 0.155 50); --color-vision-hover: oklch(40% 0.145 50); --color-vision-chip: oklch(34% 0.12 50);
+  --color-deaf-bg: #1a2033; --color-deaf-hover: #111726; --color-deaf-chip: #313b59;
+  --color-vision-bg: #f5c249; --color-vision-hover: #e3b33f; --color-vision-chip: #313b59; --color-vision-ink: #1a2033;
   --font-display: "Chivo Mono", ui-monospace, monospace; --font-body: var(--font-display); --font-outlier: var(--font-body);
   --radius-card: 0; --radius-tile: 18px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
   --shadow-card: 0 24px 40px -24px oklch(8% 0.01 260 / 0.6);
@@ -54,10 +54,10 @@ body.xlarge {
     --color-muted: oklch(79% 0.012 250);
     --color-rule: oklch(42% 0.016 260);
     --color-ink-rule: oklch(78% 0.012 250);
-    --color-accent: oklch(48% 0.22 264);
-    --color-accent-2: oklch(84% 0.16 82);
-    --color-accent-ink: oklch(99.5% 0.003 250);
-    --color-focus: oklch(84% 0.16 82);
+    --color-accent: #f5c249;
+    --color-accent-2: #f5c249;
+    --color-accent-ink: #1a2033;
+    --color-focus: #f5c249;
     --color-error: oklch(74% 0.18 27);
     --color-error-bg: oklch(24% 0.08 27);
     --color-success: oklch(74% 0.14 150);
@@ -67,7 +67,11 @@ body.xlarge {
     --color-plate-muted: oklch(80% 0.012 250);
     --color-urgent-bg: oklch(34% 0.17 27);
     --color-urgent-ink: oklch(99% 0.004 27);
-    --color-warning-bg: oklch(84% 0.16 82);
-    --color-warning-ink: oklch(12% 0.014 262);
+    --color-warning-bg: #f5c249;
+    --color-warning-ink: #1a2033;
+    --color-vision-bg: #f5c249;
+    --color-vision-hover: #e3b33f;
+    --color-vision-chip: #313b59;
+    --color-vision-ink: #1a2033;
   }
 }

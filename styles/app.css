@@ -255,10 +255,16 @@ body {
 .mode-tile--vision {
   background: var(--color-vision-bg);
   border-color: var(--color-vision-chip);
+  color: var(--color-vision-ink);
 }
 
 .mode-tile--vision:hover {
   background: var(--color-vision-hover);
+}
+
+.mode-tile--vision .mode-tile-trigger,
+.mode-tile--vision .mode-tile-desc {
+  color: var(--color-vision-ink);
 }
 
 .mode-tile-top {
