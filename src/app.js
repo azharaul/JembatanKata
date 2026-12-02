@@ -58,6 +58,34 @@ function initApp() {
         : 'Mode lokal siap (pemindai Gemini tersedia)';
   };
 
+  // Settings dialog
+  const settingsDialog = document.getElementById('settingsDialog');
+  const openSettingsBtn = document.getElementById('openSettingsBtn');
+  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+
+  openSettingsBtn?.addEventListener('click', () => {
+    if (typeof settingsDialog?.showModal === 'function') {
+      settingsDialog.showModal();
+    } else {
+      settingsDialog?.setAttribute('open', '');
+    }
+  });
+
+  closeSettingsBtn?.addEventListener('click', () => {
+    if (typeof settingsDialog?.close === 'function') {
+      settingsDialog.close();
+    } else {
+      settingsDialog?.removeAttribute('open');
+    }
+    openSettingsBtn?.focus();
+  });
+
+  settingsDialog?.addEventListener('click', (e) => {
+    if (e.target === settingsDialog && typeof settingsDialog.close === 'function') {
+      settingsDialog.close();
+    }
+  });
+
   // Accessibility Preferences: text size, high contrast, speech rate
   const prefs = loadPrefs();
   const applyTextSize = (size) => {
@@ -76,10 +104,7 @@ function initApp() {
     const btn = document.getElementById('contrastBtn');
     if (btn) {
       btn.setAttribute('aria-pressed', String(Boolean(high)));
-      btn.setAttribute(
-        'aria-label',
-        high ? 'Nonaktifkan tema kontras tinggi' : 'Aktifkan tema kontras tinggi',
-      );
+      btn.textContent = high ? 'Nonaktifkan kontras tinggi' : 'Aktifkan kontras tinggi';
     }
   };
 
@@ -119,22 +144,20 @@ function initApp() {
   });
 
   // Navigation & URL hash state
-  const modeIds = ['deaf', 'vision', 'alerts'];
+  const modeIds = ['vision', 'deaf', 'alerts'];
   const homeSection = document.getElementById('home');
+  const backHomeBtn = document.getElementById('backHomeBtn');
   const panels = modeIds.map((id) => document.getElementById(id)).filter(Boolean);
-  const tabButtons = [...document.querySelectorAll('[data-mode-tab]')];
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mode2 = null;
 
   const showMode = (id, { updateHash = true, focus = true } = {}) => {
     const validId = modeIds.includes(id) ? id : null;
     if (homeSection) homeSection.hidden = Boolean(validId);
+    if (backHomeBtn) backHomeBtn.hidden = !validId;
+    if (validId !== 'vision') mode2?.stop();
     panels.forEach((p) => {
       p.hidden = p.id !== validId;
-    });
-
-    tabButtons.forEach((btn) => {
-      const isSelected = btn.dataset.modeTab === (validId || 'home');
-      btn.setAttribute('aria-selected', String(isSelected));
     });
 
     if (updateHash) {
@@ -162,25 +185,19 @@ function initApp() {
   document.querySelectorAll('[data-home]').forEach((btn) => {
     btn.addEventListener('click', () => showMode(null));
   });
-  tabButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.modeTab;
-      showMode(target === 'home' ? null : target);
-    });
-  });
 
   // Keyboard shortcuts for fast switching
   document.addEventListener('keydown', (e) => {
     if (e.altKey && e.key === '1') {
       e.preventDefault();
-      showMode('deaf');
+      showMode('vision');
     } else if (e.altKey && e.key === '2') {
       e.preventDefault();
-      showMode('vision');
+      showMode('deaf');
     } else if (e.altKey && e.key === '3') {
       e.preventDefault();
       showMode('alerts');
-    } else if (e.key === 'Escape' && homeSection?.hidden) {
+    } else if (e.key === 'Escape' && !settingsDialog?.open && homeSection?.hidden) {
       showMode(null);
     }
   });
@@ -192,7 +209,14 @@ function initApp() {
     showMode(null, { updateHash: false, focus: false });
   }
 
-  // Mode 1: Deaf / Hard-of-hearing assistant
+  // Mode 2 (now option 01): Gemini Vision OCR & Guided Document Scanner
+  mode2 = initMode2({
+    speech,
+    onAiUsed: () => updateTrustMode('ai'),
+    onLocalUsed: () => updateTrustMode('local'),
+  });
+
+  // Mode 1 (option 02): Deaf / Hard-of-hearing assistant
   const recognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
   const transcriptEl = document.getElementById('transcript');
   const comparisonEl = document.getElementById('comparison');
@@ -225,12 +249,12 @@ function initApp() {
         event.error === 'not-allowed'
           ? 'Izin mikrofon ditolak. Gunakan contoh percakapan.'
           : `Transkripsi berhenti: ${event.error}`;
-      micDot.classList.remove('on');
+      micDot?.classList.remove('on');
       stopListenBtn.disabled = true;
     };
     recognition.onend = () => {
       micStatus.textContent = 'Mikrofon belum aktif';
-      micDot.classList.remove('on');
+      micDot?.classList.remove('on');
       stopListenBtn.disabled = true;
     };
   }
@@ -244,7 +268,7 @@ function initApp() {
       recognition.start();
       stopListenBtn.disabled = false;
       micStatus.textContent = 'Mendengarkan dalam Bahasa Indonesia';
-      micDot.classList.add('on');
+      micDot?.classList.add('on');
     } catch {
       micStatus.textContent = 'Mikrofon sedang aktif atau tidak tersedia.';
     }
@@ -264,7 +288,7 @@ function initApp() {
       micStatus.textContent = 'Contoh percakapan aktif. Mikrofon tidak digunakan.';
       isolationEl.textContent = noiseToggle.checked
         ? 'Isolasi suara petugas aktif (simulasi).'
-        : 'Isolasi suara petugas nonaktif. Aktifkan untuk melihat simulasi.';
+        : 'Isolasi suara petugas nonaktif.';
       transcriptEl.focus({ preventScroll: true });
     });
   });
@@ -272,7 +296,7 @@ function initApp() {
   noiseToggle?.addEventListener('change', (e) => {
     isolationEl.textContent = e.target.checked
       ? 'Isolasi suara petugas aktif (simulasi).'
-      : 'Isolasi suara petugas nonaktif. Aktifkan untuk melihat simulasi.';
+      : 'Isolasi suara petugas nonaktif.';
   });
 
   simplifyToggle?.addEventListener('change', (e) => {
@@ -307,13 +331,6 @@ function initApp() {
     document.body.classList.toggle('rotated', rotated);
     e.currentTarget.setAttribute('aria-pressed', String(rotated));
     e.currentTarget.textContent = rotated ? 'Kembalikan layar' : 'Putar layar 180 derajat';
-  });
-
-  // Mode 2: Gemini Vision OCR & Guided Document Scanner
-  const mode2 = initMode2({
-    speech,
-    onAiUsed: () => updateTrustMode('ai'),
-    onLocalUsed: () => updateTrustMode('local'),
   });
 
   // Mode 3: Queue & Siren alerts

@@ -17,28 +17,8 @@
 
   <div class="topline">
     <div class="container topline-inner">
-      <div class="trust-row" aria-label="Status privasi dan koneksi">
-        <span class="trust-item"><i class="live-dot" aria-hidden="true"></i><span id="trustModeLabel">Mode lokal siap (pemindai Gemini tersedia)</span></span>
-        <span class="trust-item">Privasi terjaga: data tidak disimpan di server</span>
-      </div>
-
-      <div class="settings-bar" aria-label="Pengaturan aksesibilitas">
-        <div class="setting-group" role="group" aria-label="Ukuran teks">
-          <span class="setting-label">Teks</span>
-          <button type="button" class="tool-btn" data-size="normal" aria-label="Ukuran teks normal" aria-pressed="true">A</button>
-          <button type="button" class="tool-btn" data-size="large" aria-label="Ukuran teks besar" aria-pressed="false">A+</button>
-          <button type="button" class="tool-btn" data-size="xlarge" aria-label="Ukuran teks ekstra besar" aria-pressed="false">A++</button>
-        </div>
-
-        <div class="setting-group" role="group" aria-label="Kecepatan suara bacaan">
-          <span class="setting-label">Suara</span>
-          <button type="button" class="tool-btn" data-rate="0.85" aria-label="Kecepatan suara lambat" aria-pressed="false">0.85x</button>
-          <button type="button" class="tool-btn" data-rate="1" aria-label="Kecepatan suara normal" aria-pressed="true">1.0x</button>
-          <button type="button" class="tool-btn" data-rate="1.2" aria-label="Kecepatan suara cepat" aria-pressed="false">1.2x</button>
-        </div>
-
-        <button type="button" id="contrastBtn" class="tool-btn" aria-label="Aktifkan tema kontras tinggi" aria-pressed="false">Kontras tinggi</button>
-      </div>
+      <span class="trust-item"><i class="live-dot" aria-hidden="true"></i><span id="trustModeLabel">Mode lokal siap (pemindai Gemini tersedia)</span></span>
+      <span>Privasi terjaga: data tidak disimpan di server</span>
     </div>
   </div>
 
@@ -51,220 +31,148 @@
       </div>
       <div>
         <p class="brand-title">JembatanKata AI</p>
-        <p class="brand-subtitle">Asisten inklusif tunanetra dan tunarungu di ruang publik</p>
+        <p class="brand-subtitle">Asisten tunanetra dan tunarungu di ruang publik</p>
       </div>
     </div>
 
-    <nav class="mode-tabs" role="tablist" aria-label="Pilih mode bantuan">
-      <button type="button" class="mode-tab" role="tab" data-mode-tab="home" aria-selected="true">Beranda</button>
-      <button type="button" class="mode-tab" role="tab" data-mode-tab="deaf" aria-selected="false">Baca ucapan</button>
-      <button type="button" class="mode-tab" role="tab" data-mode-tab="vision" aria-selected="false">Baca dokumen</button>
-      <button type="button" class="mode-tab" role="tab" data-mode-tab="alerts" aria-selected="false">Pantau antrean</button>
-    </nav>
+    <div class="masthead-actions">
+      <button type="button" id="backHomeBtn" class="btn" data-home hidden>Ganti mode</button>
+      <button type="button" id="openSettingsBtn" class="btn" aria-haspopup="dialog" aria-controls="settingsDialog">Pengaturan</button>
+    </div>
   </header>
 
   <main id="main" class="container app-main">
     <section id="home" aria-labelledby="welcome">
-      <div class="home-stage">
-        <div class="home-lead">
-          <h1 id="welcome" tabindex="-1">Pilih bantuan komunikasi Anda.</h1>
-          <p class="lead">Pindai surat atau formulir loket dengan Gemini AI, lihat transkrip ucapan petugas, atau pantau panggilan nomor antrean.</p>
-          <div class="home-actions">
-            <button type="button" class="btn btn--primary" data-open="vision">Buka pemindai dokumen</button>
-            <button type="button" class="btn" data-open="deaf">Lihat ucapan petugas</button>
-          </div>
-        </div>
-
-        <aside class="guide-plate" aria-label="Panduan cepat penggunaan">
-          <h2>Mulai dalam tiga langkah</h2>
-          <ol class="guide-steps">
-            <li><span class="step-num" aria-hidden="true">1</span><span>Pilih mode sesuai kebutuhan di rumah sakit, stasiun, atau loket layanan.</span></li>
-            <li><span class="step-num" aria-hidden="true">2</span><span>Gunakan kamera, unggah foto, mikrofon, atau coba contoh demo tanpa perangkat tambahan.</span></li>
-            <li><span class="step-num" aria-hidden="true">3</span><span>Aktifkan A+, A++, kecepatan suara, atau kontras tinggi di bilah atas kapan saja.</span></li>
-          </ol>
-        </aside>
+      <div class="home-intro">
+        <h1 id="welcome" tabindex="-1">Pilih satu bantuan.</h1>
+        <p>Tiga mode sederhana untuk membaca dokumen, menyimak ucapan petugas, atau memantau nomor antrean.</p>
       </div>
 
-      <div class="mode-directory">
-        <div class="mode-directory-head">
-          <h2>Semua mode bantuan</h2>
-          <p class="helper-line">Pintasan keyboard: Alt+1 Ucapan, Alt+2 Dokumen, Alt+3 Antrean.</p>
-        </div>
-        <div class="mode-rows">
-          <article class="mode-row">
-            <span class="mode-code" aria-hidden="true">01</span>
-            <div class="mode-row-body">
-              <h3>Saya perlu membaca ucapan petugas</h3>
-              <p>Untuk tunarungu dan sulit mendengar: ubah ucapan menjadi teks jelas lalu ketik balasan bersuara.</p>
-            </div>
-            <button type="button" class="btn" data-open="deaf" aria-label="Buka mode baca ucapan petugas">Buka mode</button>
-          </article>
+      <div class="mode-rows">
+        <article class="mode-row mode-row--featured">
+          <span class="mode-code" aria-hidden="true">01</span>
+          <div class="mode-row-body">
+            <h2>Baca dokumen bersuara</h2>
+            <p id="descVision">Untuk tunanetra: foto surat atau formulir lalu dengarkan ringkasannya dengan suara Bahasa Indonesia.</p>
+          </div>
+          <button type="button" class="btn btn--primary" data-open="vision" aria-describedby="descVision">Buka pemindai</button>
+        </article>
 
-          <article class="mode-row mode-row--featured">
-            <span class="mode-code" aria-hidden="true">02</span>
-            <div class="mode-row-body">
-              <h3>Saya perlu membaca dokumen dengan Gemini AI</h3>
-              <p>Untuk tunanetra dan low-vision: arahkan kamera atau unggah foto surat, lalu dengarkan ringkasannya.</p>
-            </div>
-            <button type="button" class="btn" data-open="vision" aria-label="Buka mode pemindai dokumen Gemini AI">Pindai dokumen</button>
-          </article>
+        <article class="mode-row">
+          <span class="mode-code" aria-hidden="true">02</span>
+          <div class="mode-row-body">
+            <h2>Baca ucapan petugas</h2>
+            <p id="descDeaf">Untuk tunarungu: ubah ucapan petugas menjadi teks jelas lalu ketik balasan bersuara.</p>
+          </div>
+          <button type="button" class="btn" data-open="deaf" aria-describedby="descDeaf">Buka ucapan</button>
+        </article>
 
-          <article class="mode-row">
-            <span class="mode-code" aria-hidden="true">03</span>
-            <div class="mode-row-body">
-              <h3>Saya perlu tahu saat nomor antrean dipanggil</h3>
-              <p>Tampilkan panggilan nomor antrean besar di layar disertai getaran dan suara peringatan darurat.</p>
-            </div>
-            <button type="button" class="btn" data-open="alerts" aria-label="Buka mode pantau panggilan antrean">Pantau antrean</button>
-          </article>
-        </div>
+        <article class="mode-row">
+          <span class="mode-code" aria-hidden="true">03</span>
+          <div class="mode-row-body">
+            <h2>Pantau panggilan antrean</h2>
+            <p id="descAlerts">Tampilkan panggilan nomor antrean besar di layar disertai getaran dan peringatan darurat.</p>
+          </div>
+          <button type="button" class="btn" data-open="alerts" aria-describedby="descAlerts">Buka antrean</button>
+        </article>
       </div>
     </section>
 
     <section id="vision" class="workspace-panel" hidden aria-labelledby="visionTitle">
       <div class="section-head">
-        <div>
-          <h2 id="visionTitle" tabindex="-1">Baca dan dengarkan isi dokumen</h2>
-          <p>Gunakan kamera dengan panduan suara, unggah foto dokumen, atau coba contoh bawaan.</p>
-        </div>
-        <button type="button" class="btn" data-home>Kembali ke beranda</button>
+        <h2 id="visionTitle" tabindex="-1">Baca dan dengarkan dokumen</h2>
+        <p id="scanStatus" aria-live="polite">Pilih pindai dengan kamera atau pilih foto dari galeri.</p>
       </div>
 
-      <ol class="step-strip" aria-label="Langkah memindai dokumen">
-        <li><b>1</b><span>Arahkan kamera atau pilih foto dokumen</span></li>
-        <li><b>2</b><span>Gemini AI membaca dan meringkas isi teks</span></li>
-        <li><b>3</b><span>Dengarkan ringkasan atau baca poin penting</span></li>
-      </ol>
-
-      <div class="vision-grid">
-        <div>
-          <div class="scanner-box" id="scannerBox" aria-label="Area kamera dan pratinjau dokumen">
-            <video id="camera" autoplay playsinline muted hidden poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%23161b26'/%3E%3C/svg%3E" aria-label="Pratinjau kamera pemindai dokumen"></video>
-            <img id="capturedPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%23161b26'/%3E%3C/svg%3E" width="640" height="480" alt="Pratinjau foto dokumen yang sedang dipindai" hidden>
-            <div class="scanner-overlay" id="scannerOverlay">
-              <svg class="icon" style="margin-inline:auto;width:36px;height:36px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3M8 12h8"/>
-              </svg>
-              <strong id="cameraHint">Tempatkan dokumen di dalam bingkai</strong>
-              <p id="cameraSubhint">Kamera, unggah foto, atau tempel gambar (Ctrl+V).</p>
-            </div>
-          </div>
-
-          <div class="quality-plate" id="qualityPlate" data-quality="idle" role="status" aria-live="polite">
-            <span id="qualityText">Pilih kamera, unggah foto, atau contoh dokumen.</span>
-          </div>
-
-          <div class="work-well">
-            <h3>Ambil atau unggah dokumen nyata</h3>
-            <p class="helper-line">Foto hanya dikirim untuk dibaca Gemini AI dan tidak disimpan di server.</p>
-            <div class="row" style="margin-bottom:var(--space-sm)">
-              <button type="button" id="cameraBtn" class="btn btn--primary" aria-pressed="false">Aktifkan kamera</button>
-              <button type="button" id="captureScanBtn" class="btn" disabled>Potret dan pindai</button>
-              <label class="btn btn--file" for="docFileInput">
-                <span>Unggah foto</span>
-                <input id="docFileInput" class="file-input-sr" type="file" accept="image/*" capture="environment">
-              </label>
-            </div>
-
-            <div class="toggle-list">
-              <label class="toggle"><input id="voiceGuideToggle" type="checkbox" checked> Panduan suara posisi dan cahaya kamera</label>
-              <label class="toggle"><input id="autoCaptureToggle" type="checkbox" checked> Potret otomatis saat posisi dokumen jelas</label>
-              <label class="toggle"><input id="autoReadToggle" type="checkbox" checked> Bacakan ringkasan otomatis setelah dipindai</label>
-              <label class="toggle"><input id="detailModeToggle" type="checkbox"> Sertakan pembacaan sangat rinci</label>
-            </div>
-          </div>
-
-          <div class="work-well">
-            <h3>Coba contoh dokumen tanpa kamera</h3>
-            <p class="helper-line">Berjalan lokal di perangkat Anda, cocok saat tidak membawa dokumen fisik.</p>
-            <div class="row">
-              <div class="field">
-                <label for="sampleSelect">Pilih contoh dokumen</label>
-                <select id="sampleSelect">
-                  <option value="appointment">Surat jadwal kontrol rumah sakit</option>
-                  <option value="registration">Formulir pendaftaran loket</option>
-                </select>
-              </div>
-              <button type="button" id="scanDemo" class="btn" style="align-self:flex-end">Pindai contoh</button>
-            </div>
-          </div>
+      <div id="visionCaptureArea" class="primary-stack">
+        <div class="action-pair">
+          <button type="button" id="cameraBtn" class="btn btn--primary btn--large" aria-pressed="false">Pindai dengan kamera</button>
+          <label class="btn btn--large btn--file" for="docFileInput">
+            <span>Pilih foto dokumen</span>
+            <input id="docFileInput" class="file-input-sr" type="file" accept="image/*" capture="environment">
+          </label>
         </div>
 
-        <div class="result-plate" aria-live="polite">
-          <div class="result-head">
-            <span class="status-chip" id="docTypeBadge">Siap memindai</span>
-            <span class="status-chip" id="clarityBadge" hidden>Jelas</span>
+        <button type="button" id="captureScanBtn" class="btn btn--primary btn--large" hidden disabled>Potret sekarang</button>
+
+        <div class="quality-plate" id="qualityPlate" data-quality="idle" role="status" aria-live="polite">
+          <span id="qualityText">Siap memindai. Gunakan tombol kamera atau pilih foto dokumen.</span>
+        </div>
+
+        <div class="scanner-box" id="scannerBox" aria-label="Area kamera dan pratinjau dokumen" hidden>
+          <video id="camera" autoplay playsinline muted hidden poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%23161b26'/%3E%3C/svg%3E" aria-label="Pratinjau kamera pemindai dokumen"></video>
+          <img id="capturedPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%23161b26'/%3E%3C/svg%3E" width="640" height="480" alt="Pratinjau foto dokumen yang sedang dipindai" hidden>
+          <div class="scanner-overlay" id="scannerOverlay">
+            <strong id="cameraHint">Tempatkan dokumen di dalam bingkai</strong>
+            <p id="cameraSubhint">Kamera akan memotret otomatis saat gambar tajam.</p>
           </div>
+        </div>
+      </div>
 
-          <p id="scanStatus" class="helper-line">Belum ada dokumen dipindai.</p>
+      <div id="visionResultPlate" class="result-plate" aria-live="polite" hidden>
+        <div class="result-head">
+          <span class="status-chip" id="docTypeBadge">Dokumen</span>
+          <span class="status-chip" id="clarityBadge" hidden>Jelas</span>
+        </div>
 
-          <div id="scanWarningBanner" class="warning-banner" role="alert" hidden></div>
-          <div id="scanErrorBanner" class="error-banner" role="alert" hidden></div>
+        <div id="scanWarningBanner" class="warning-banner" role="alert" hidden></div>
+        <div id="scanErrorBanner" class="error-banner" role="alert" hidden></div>
 
-          <h3 style="margin-bottom:var(--space-xs)">Ringkasan dokumen</h3>
-          <p id="summaryText" class="summary-lead">Aktifkan kamera, unggah foto dokumen, atau pilih contoh di samping untuk mulai memindai.</p>
+        <h3 id="summaryHeading" tabindex="-1" style="margin-bottom:var(--space-xs)">Ringkasan dokumen</h3>
+        <p id="summaryText" class="summary-lead"></p>
 
-          <dl id="keyDetailsList" class="detail-list" hidden></dl>
+        <dl id="keyDetailsList" class="detail-list" hidden></dl>
 
+        <div class="action-pair" style="margin-bottom:var(--space-sm)">
+          <button type="button" id="replaySummary" class="btn btn--primary btn--large">Putar ringkasan</button>
+          <button type="button" id="rescan" class="btn btn--large">Pindai dokumen lain</button>
+        </div>
+
+        <div class="row">
+          <button type="button" id="pauseSpeech" class="btn">Jeda suara</button>
+          <button type="button" id="readOriginal" class="btn">Baca teks lengkap</button>
+          <button type="button" id="copyOcrBtn" class="btn">Salin teks</button>
+        </div>
+
+        <details class="disclosure">
+          <summary>Lihat teks lengkap hasil OCR</summary>
+          <div id="ocrOriginalText" class="ocr-fulltext">Belum ada teks yang dipindai.</div>
+        </details>
+      </div>
+
+      <details class="disclosure">
+        <summary>Coba contoh dokumen tanpa kamera</summary>
+        <div class="disclosure-body">
+          <p class="helper-line">Berjalan lokal di perangkat Anda, cocok saat tidak membawa dokumen fisik.</p>
           <div class="row">
-            <button type="button" id="replaySummary" class="btn">Putar ringkasan</button>
-            <button type="button" id="pauseSpeech" class="btn">Jeda suara</button>
-            <button type="button" id="readOriginal" class="btn">Baca teks lengkap</button>
-            <button type="button" id="copyOcrBtn" class="btn">Salin teks</button>
-            <button type="button" id="rescan" class="btn">Bersihkan</button>
+            <div class="field">
+              <label for="sampleSelect">Pilih contoh dokumen</label>
+              <select id="sampleSelect">
+                <option value="appointment">Surat jadwal kontrol rumah sakit</option>
+                <option value="registration">Formulir pendaftaran loket</option>
+              </select>
+            </div>
+            <button type="button" id="scanDemo" class="btn" style="align-self:flex-end">Pindai contoh</button>
           </div>
-
-          <details class="disclosure">
-            <summary>Lihat teks lengkap hasil OCR</summary>
-            <div id="ocrOriginalText" class="ocr-fulltext">Belum ada teks yang dipindai.</div>
-          </details>
         </div>
-      </div>
+      </details>
     </section>
 
     <section id="deaf" class="workspace-panel" hidden aria-labelledby="deafTitle">
       <div class="section-head">
-        <div>
-          <h2 id="deafTitle" tabindex="-1">Baca ucapan petugas, lalu balas</h2>
-          <p>Coba contoh situasi atau gunakan mikrofon untuk melihat transkrip ucapan langsung.</p>
-        </div>
-        <button type="button" class="btn" data-home>Kembali ke beranda</button>
+        <h2 id="deafTitle" tabindex="-1">Baca ucapan petugas, lalu balas</h2>
+        <p id="micStatus" aria-live="polite">Tekan Mulai dengarkan untuk melihat transkrip suara petugas.</p>
       </div>
 
-      <ol class="step-strip" aria-label="Langkah membaca ucapan">
-        <li><b>1</b><span>Pilih situasi atau aktifkan mikrofon</span></li>
-        <li><b>2</b><span>Baca teks asli dan versi ringkas</span></li>
-        <li><b>3</b><span>Ketik atau pilih frasa balasan bersuara</span></li>
-      </ol>
-
-      <div class="work-well">
-        <h3>Coba tanpa mikrofon</h3>
-        <p class="helper-line">Pilih situasi di bawah untuk melihat ucapan asli dan versi ringkasnya.</p>
-        <div class="row">
-          <button type="button" class="btn" data-sim="clinic">Loket rumah sakit</button>
-          <button type="button" class="btn" data-sim="station">Pengumuman stasiun</button>
-        </div>
-      </div>
-
-      <div class="work-well">
-        <h3>Mikrofon percakapan langsung</h3>
-        <p class="helper-line" id="micStatus" aria-live="polite">Mikrofon belum aktif.</p>
-        <div class="row" style="margin-bottom:var(--space-sm)">
-          <button type="button" id="listenBtn" class="btn">Mulai dengarkan</button>
-          <button type="button" id="stopListen" class="btn" disabled>Hentikan</button>
-          <span class="trust-item"><i id="micDot" class="live-dot" aria-hidden="true"></i><span>Status mikrofon</span></span>
-        </div>
-        <div class="toggle-list">
-          <label class="toggle"><input id="noiseToggle" type="checkbox"> Peredam bising AI (simulasi)</label>
-          <label class="toggle"><input id="simplifyToggle" type="checkbox" checked> Tampilkan versi ringkas istilah medis dan birokrasi</label>
-        </div>
-        <p id="isolation" class="helper-line" aria-live="polite">Isolasi suara petugas nonaktif. Aktifkan untuk melihat simulasi.</p>
+      <div class="action-pair" style="margin-bottom:var(--space-md)">
+        <button type="button" id="listenBtn" class="btn btn--primary btn--large">Mulai dengarkan</button>
+        <button type="button" id="stopListen" class="btn btn--large" disabled>Hentikan mikrofon</button>
       </div>
 
       <div id="unclearBadge" class="warning-banner" hidden role="status">Suara kurang jelas. Minta petugas mengulang perlahan.</div>
 
       <div id="transcript" class="transcript-plate" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
-        Pilih contoh di atas atau aktifkan mikrofon. Teks percakapan akan tampil di sini.
+        Teks ucapan petugas akan tampil besar di sini.
       </div>
 
       <div id="comparison" class="comparison-grid" hidden>
@@ -295,33 +203,38 @@
           <span id="speakStatus" class="helper-line" aria-live="polite"></span>
         </div>
       </div>
+
+      <details class="disclosure">
+        <summary>Contoh percakapan dan opsi peredam bising</summary>
+        <div class="disclosure-body">
+          <div class="row" style="margin-bottom:var(--space-sm)">
+            <button type="button" class="btn" data-sim="clinic">Loket rumah sakit</button>
+            <button type="button" class="btn" data-sim="station">Pengumuman stasiun</button>
+          </div>
+          <div class="toggle-list">
+            <label class="toggle"><input id="noiseToggle" type="checkbox"> Peredam bising AI (simulasi)</label>
+            <label class="toggle"><input id="simplifyToggle" type="checkbox" checked> Tampilkan versi ringkas istilah medis</label>
+          </div>
+          <p id="isolation" class="helper-line" aria-live="polite">Isolasi suara petugas nonaktif.</p>
+          <span class="trust-item"><i id="micDot" class="live-dot" aria-hidden="true"></i><span>Status mikrofon</span></span>
+        </div>
+      </details>
     </section>
 
     <section id="alerts" class="workspace-panel" hidden aria-labelledby="alertsTitle">
       <div class="section-head">
-        <div>
-          <h2 id="alertsTitle" tabindex="-1">Pantau panggilan antrean</h2>
-          <p>Isi nomor antrean Anda lalu uji tampilan panggilan layar penuh, getar, dan suara.</p>
-        </div>
-        <button type="button" class="btn" data-home>Kembali ke beranda</button>
+        <h2 id="alertsTitle" tabindex="-1">Pantau panggilan antrean</h2>
+        <p>Masukkan nomor antrean lalu uji tampilan panggilan besar, getar, dan suara.</p>
       </div>
 
-      <ol class="step-strip" aria-label="Langkah memantau panggilan antrean">
-        <li><b>1</b><span>Periksa nomor antrean Anda</span></li>
-        <li><b>2</b><span>Jalankan simulasi panggilan atau sirine</span></li>
-        <li><b>3</b><span>Lihat layar, rasakan getar, dan dengar suara</span></li>
-      </ol>
-
-      <div class="work-well">
-        <div class="row" style="align-items:flex-end">
-          <div class="field">
-            <label for="queueInput">Nomor antrean Anda</label>
-            <input id="queueInput" value="A-024" maxlength="12" autocomplete="off" placeholder="A-024">
-          </div>
-          <button type="button" id="queueDemo" class="btn">Simulasikan panggilan</button>
-          <button type="button" id="sirenDemo" class="btn btn--urgent">Peringatan sirine</button>
-          <button type="button" id="clearAlert" class="btn">Bersihkan</button>
+      <div class="row" style="align-items:flex-end;margin-bottom:var(--space-md)">
+        <div class="field">
+          <label for="queueInput">Nomor antrean Anda</label>
+          <input id="queueInput" value="A-024" maxlength="12" autocomplete="off" placeholder="A-024">
         </div>
+        <button type="button" id="queueDemo" class="btn btn--primary">Simulasikan panggilan</button>
+        <button type="button" id="sirenDemo" class="btn btn--urgent">Peringatan sirine</button>
+        <button type="button" id="clearAlert" class="btn">Bersihkan</button>
       </div>
 
       <div id="alertScreen" class="alert-plate" tabindex="-1" aria-live="assertive" aria-atomic="true">
@@ -331,10 +244,55 @@
     </section>
   </main>
 
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <div class="dialog-head">
+      <h2 id="settingsTitle">Pengaturan aksesibilitas</h2>
+      <button type="button" id="closeSettingsBtn" class="btn">Tutup</button>
+    </div>
+
+    <div class="settings-section">
+      <h3>Ukuran teks</h3>
+      <div class="row" role="group" aria-label="Ukuran teks">
+        <button type="button" class="btn" data-size="normal" aria-pressed="true">Normal (A)</button>
+        <button type="button" class="btn" data-size="large" aria-pressed="false">Besar (A+)</button>
+        <button type="button" class="btn" data-size="xlarge" aria-pressed="false">Ekstra besar (A++)</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Kecepatan suara bacaan</h3>
+      <div class="row" role="group" aria-label="Kecepatan suara">
+        <button type="button" class="btn" data-rate="0.85" aria-pressed="false">Lambat (0.85x)</button>
+        <button type="button" class="btn" data-rate="1" aria-pressed="true">Normal (1.0x)</button>
+        <button type="button" class="btn" data-rate="1.2" aria-pressed="false">Cepat (1.2x)</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Tampilan kontras</h3>
+      <button type="button" id="contrastBtn" class="btn" aria-pressed="false">Aktifkan kontras tinggi</button>
+    </div>
+
+    <div class="settings-section">
+      <h3>Opsi pemindaian dokumen (Mode 1)</h3>
+      <div class="toggle-list">
+        <label class="toggle"><input id="voiceGuideToggle" type="checkbox" checked> Panduan suara posisi kamera</label>
+        <label class="toggle"><input id="autoCaptureToggle" type="checkbox" checked> Potret otomatis saat posisi pas</label>
+        <label class="toggle"><input id="autoReadToggle" type="checkbox" checked> Bacakan ringkasan otomatis</label>
+        <label class="toggle"><input id="detailModeToggle" type="checkbox"> Pembacaan sangat rinci</label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Pintasan keyboard</h3>
+      <p class="helper-line">Alt+1 Baca dokumen, Alt+2 Baca ucapan, Alt+3 Pantau antrean, Esc kembali.</p>
+    </div>
+  </dialog>
+
   <footer class="container footer">
     <div class="footer-inner">
       <span>JembatanKata AI untuk inklusi disabilitas</span>
-      <span>Mode 2 terhubung ke Gemini API secara stateless tanpa penyimpanan data.</span>
+      <span>Mode pemindai dokumen dan suara AI berjalan stateless tanpa penyimpanan data.</span>
     </div>
   </footer>
 
