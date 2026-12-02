@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="Bantuan komunikasi, pemindaian dokumen, dan panggilan antrean untuk ruang publik.">
+  <title>JembatanKata AI — Asisten Komunikasi Inklusif</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc; --paper: #fff; --ink: #0f172a; --muted: #475569;
+      --line: #cbd5e1; --blue: #1d4ed8; --blue-deep: #1e3a8a;
+      --blue-pale: #eff6ff; --orange: #ea580c; --orange-pale: #fff7ed;
+      --green: #15803d; --shadow: 0 18px 48px #0f172a0d;
+      --radius: 22px; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 16px;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55 }
+    body.large { font-size: 18px } body.xlarge { font-size: 20px }
+    body.high-contrast { color-scheme: dark; --bg:#0f172a; --paper:#111c32; --ink:#fff; --muted:#e2e8f0; --line:#64748b; --blue:#60a5fa; --blue-deep:#0f172a; --blue-pale:#172554; --orange:#fb923c; --orange-pale:#431407; --green:#86efac; --shadow:0 0 0 2px #94a3b8 }
+    body.rotated { transform: rotate(180deg) }
+    button, input, select, textarea { font: inherit }
+    button { min-height: 48px; border: 1px solid transparent; border-radius: 12px; padding: .7rem 1rem; font-weight: 700; cursor: pointer; transition: background .16s, transform .16s, border-color .16s }
+    button:hover { transform: translateY(-1px) } button:active { transform: translateY(0) }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px }
+    .primary { background: var(--blue); color: #fff } .primary:hover { background: var(--blue-deep) }
+    .soft { background: var(--blue-pale); color: var(--ink); border-color: var(--line) }
+    .outline { background: transparent; color: var(--ink); border-color: var(--line) }
+    .warning { background: var(--orange); color: white }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin-inline: auto }
+    .topline { border-bottom: 1px solid var(--line); background: var(--paper) }
+    .topline-inner { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 8px }
+    .trust, .settings, .setting-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+    .trust { color: var(--muted); font-size: .82rem }
+    .trust-item { display: inline-flex; align-items: center; gap: 7px }
+    .live-dot { width: 9px; height: 9px; display: inline-block; flex: none; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #22c55324 }
+    .settings { color: var(--muted); font-size: .84rem }
+    .settings button { min-width: 48px; padding: .5rem .7rem; border-color: var(--line); background: var(--paper); color: var(--ink) }
+    .settings button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: white }
+    .masthead { display:flex; align-items:center; justify-content:space-between; padding-block: 22px 18px }
+    .brand { display:flex; align-items:center; gap:12px }
+    .brand-mark { display:grid; place-items:center; width:48px; height:48px; border-radius:15px; background:var(--blue); color:white }
+    .brand-mark svg { width:27px; height:27px }
+    .brand-name { margin:0; font-size:1.15rem; line-height:1.2; letter-spacing:-.02em }
+    .brand-subtitle { margin:3px 0 0; color:var(--muted); font-size:.82rem }
+    .local-tag { border:1px solid var(--line); border-radius:999px; padding:7px 11px; font-size:.82rem; font-weight:700; color:var(--muted) }
+    .hero { display:grid; grid-template-columns:1.05fr .95fr; gap:26px; align-items:stretch; padding-block:28px 26px }
+    .hero-copy { padding:18px 0 22px }
+    .eyebrow { display:flex; align-items:center; gap:9px; margin:0 0 15px; color:var(--blue); font-size:.78rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase }
+    .eyebrow::before { content:""; width:24px; height:2px; background:var(--orange) }
+    .hero h2 { max-width:660px; margin:0; font-size:clamp(2.3rem, 5.4vw, 4.5rem); line-height:1.02; letter-spacing:-.065em }
+    .hero h2 span { color:var(--blue) }
+    .hero-intro { max-width:550px; margin:18px 0 0; font-size:1.08rem; color:var(--muted) }
+    .hero-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:24px }
+    .hero-actions button { padding-inline:18px }
+    .hero-visual { min-height:270px; position:relative; overflow:hidden; padding:24px; border-radius:28px; color:white; background:var(--blue-deep); display:flex; flex-direction:column; justify-content:space-between }
+    .hero-visual::before,.hero-visual::after { content:""; position:absolute; border:1px solid #ffffff28; border-radius:50%; pointer-events:none }
+    .hero-visual::before { width:270px; height:270px; right:-65px; top:-100px }
+    .hero-visual::after { width:205px; height:205px; right:-33px; top:-67px }
+    .visual-label { position:relative; z-index:1; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:#bfdbfe }
+    .conversation { position:relative; z-index:1; width:min(100%,355px); align-self:flex-start }
+    .bubble { padding:12px 15px; border-radius:15px 15px 15px 4px; background:#ffffff18; font-weight:650 }
+    .bubble + .bubble { width:fit-content; max-width:90%; margin:9px 0 0 auto; border-radius:15px 15px 4px 15px; color:#0f172a; background:#fff }
+    .visual-footer { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.83rem; color:#dbeafe }
+    .visual-wave { display:flex; align-items:center; gap:3px; height:18px }
+    .visual-wave i { display:block; width:3px; border-radius:4px; background:#fb923c }
+    .visual-wave i:nth-child(1),.visual-wave i:nth-child(7){height:6px}.visual-wave i:nth-child(2),.visual-wave i:nth-child(6){height:12px}.visual-wave i:nth-child(3),.visual-wave i:nth-child(5){height:17px}.visual-wave i:nth-child(4){height:9px}
+    .steps { position:relative; z-index:1; display:grid; gap:14px; margin-top:18px }
+    .step { display:grid; grid-template-columns:34px 1fr; align-items:center; gap:11px; color:#eff6ff }
+    .step-number { width:32px; height:32px; display:grid; place-items:center; border:1px solid #ffffff5c; border-radius:50%; color:#fed7aa; font-weight:800 }
+    .step p { margin:0; font-size:.96rem; font-weight:650 }
+    .steps-help { margin:14px 0 0; color:#dbeafe; font-size:.84rem }
+    .mode-heading { display:flex; align-items:end; justify-content:space-between; gap:18px; margin:10px 0 15px }
+    .mode-heading h3 { margin:0; font-size:1.16rem; letter-spacing:-.02em }
+    .mode-heading p { margin:3px 0 0; color:var(--muted); font-size:.9rem }
+    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:46px }
+    .mode-card { display:flex; flex-direction:column; align-items:stretch; min-height:212px; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--paper); box-shadow:var(--shadow); color:var(--ink); text-align:left }
+    .mode-card:hover { border-color:var(--blue); box-shadow:0 16px 36px #1d4ed81a }
+    .card-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:21px }
+    .card-icon { width:45px; height:45px; display:grid; place-items:center; border-radius:14px; background:var(--blue-pale); color:var(--blue) }
+    .card-icon svg { width:23px; height:23px }
+    .card-index { color:#94a3b8; font-size:.78rem; font-weight:800; letter-spacing:.1em }
+    .mode-card strong { display:block; font-size:1.08rem; line-height:1.3 }
+    .mode-card .card-description { display:block; margin-top:6px; color:var(--muted); font-size:.9rem; font-weight:450; line-height:1.45 }
+    .card-link { display:flex; align-items:center; gap:7px; margin-top:auto; padding-top:17px; color:var(--blue); font-size:.86rem; font-weight:800 }
+    .action-label { display:block; margin-top:8px; color:var(--muted); font-size:.88rem; font-weight:450 }
+    .field-hint { margin:4px 0 0; color:var(--muted); font-size:.86rem }
+    .step-list { margin:0 0 18px; padding:0; list-style:none; display:flex; gap:8px; flex-wrap:wrap }
+    .step-list li { flex:1 1 150px; min-height:48px; display:flex; align-items:center; gap:9px; padding:9px 12px; border:1px solid var(--line); border-radius:12px; color:var(--muted); background:var(--bg); font-size:.88rem }
+    .step-list b { width:24px; height:24px; display:grid; place-items:center; flex:none; border-radius:50%; color:white; background:var(--blue); font-size:.78rem }
+    details.advanced { margin-top:16px; border-top:1px solid var(--line); padding-top:14px }
+    details.advanced summary { min-height:48px; display:flex; align-items:center; cursor:pointer; color:var(--blue); font-weight:750 }
+    details.advanced[open] summary { margin-bottom:10px }
+    .action-panel { margin:16px 0; padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--bg) }
+    .action-panel h3 { margin:0 0 4px; font-size:1.05rem }
+    .action-panel > p { margin:0 0 12px; color:var(--muted); font-size:.9rem }
+    .action-panel input { flex:1; width:auto; min-width:min(100%,180px); min-height:50px; padding:.7rem .85rem; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink) }
+    .panel { margin:0 0 28px; padding:clamp(18px,3.5vw,32px); border:1px solid var(--line); border-radius:24px; background:var(--paper); box-shadow:var(--shadow) }
+    .panel[hidden] { display:none }
+    .section-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:22px }
+    .section-head h2 { margin:0; font-size:clamp(1.5rem,3vw,2rem); letter-spacing:-.04em; line-height:1.15 }
+    .section-head p { margin:6px 0 0; color:var(--muted) }
+    .back { flex:none }
+    .row { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+    .field { min-width:min(100%,220px); flex:1; display:flex; flex-direction:column; gap:6px }
+    .field label { font-weight:750 }
+    .field input,.field textarea,.field select { width:100%; min-height:50px; padding:.7rem .85rem; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink) }
+    .field textarea { min-height:112px; resize:vertical }
+    .subpanel { margin:16px 0; padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--bg) }
+    .label { margin:0 0 8px; color:var(--muted); font-size:.88rem; font-weight:750 }
+    .subtitle { min-height:150px; display:flex; align-items:center; padding:22px; border-radius:16px; background:#0f172a; color:white; font-size:clamp(1.35rem,3.5vw,2rem); font-weight:750; line-height:1.35 }
+    .comparison { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px }
+    .comparison article { padding:14px; border:1px solid var(--line); border-radius:13px; background:var(--paper) }
+    .comparison h4 { margin:0 0 7px; font-size:.94rem }
+    .comparison p { margin:0 }
+    .badge { display:inline-flex; align-items:center; gap:8px; margin-top:12px; padding:9px 13px; border:2px solid var(--orange); border-radius:12px; background:var(--orange-pale); color:var(--orange); font-weight:800 }
+    .toggle { display:flex; align-items:center; gap:9px; min-height:48px; font-weight:700 }
+    .toggle input { width:23px; height:23px; accent-color:var(--blue) }
+    .live-indicator { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:.9rem }
+    .live-indicator .live-dot { background:#94a3b8; box-shadow:none }
+    .live-indicator .live-dot.on { background:#22c55e; box-shadow:0 0 0 4px #22c5532a }
+    .quick-phrases { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 }
+    .scanner { position:relative; min-height:235px; display:grid; place-items:center; overflow:hidden; border-radius:18px; background:#111827; color:white; text-align:center }
+    .scanner video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+    .scanner-hint { z-index:1; padding:20px; text-shadow:0 2px 8px #000 }
+    .scanner-icon { display:block; margin-bottom:8px; font-size:42px }
+    .scan-status { margin:12px 0 0; color:var(--blue); font-weight:750 }
+    .alert-screen { margin-top:20px; padding:24px; border:3px solid var(--orange); border-radius:18px; background:var(--orange-pale); color:var(--ink) }
+    .alert-screen.urgent { border-color:#fca5a5; background:#991b1b; color:white }
+    .alert-screen h3 { margin:0 0 8px; font-size:clamp(1.45rem,4vw,2.2rem) }
+    .alert-screen p { margin:0; font-size:1.1rem }
+    .queue-number { font-size:clamp(2.7rem,10vw,5rem); font-weight:900; letter-spacing:.04em }
+    .status-note { margin-top:12px; color:var(--muted); font-size:.9rem }
+    .footer { padding:4px 0 32px; border-top:1px solid var(--line); color:var(--muted); font-size:.84rem }
+    .footer-inner { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; padding-top:16px }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+    @media (max-width:850px) { .hero { grid-template-columns:1fr; gap:18px } .hero h2 { font-size:clamp(2.2rem,6vw,3.4rem) } .hero-visual { min-height:220px } .cards { gap:10px } .mode-card { min-height:220px; padding:16px } }
+    @media (max-width:680px) { .wrap { width:min(100% - 26px,1160px) } .topline-inner { align-items:flex-start } .trust { width:100%; justify-content:space-between } .settings { width:100%; justify-content:flex-start } .masthead { padding-block:16px 8px } .brand-mark { width:42px; height:42px } .brand-subtitle { max-width:230px; font-size:.74rem } .local-tag { display:none } .hero { grid-template-columns:1fr; padding-top:22px } .hero-copy { padding:4px 0 0 } .hero h2 { max-width:520px; font-size:clamp(2.65rem,12vw,4rem) } .hero-intro { font-size:1rem } .hero-visual { min-height:215px } .cards { grid-template-columns:1fr; margin-bottom:34px } .mode-heading { display:block } .mode-card { min-height:0; display:grid; grid-template-columns:48px 1fr; column-gap:13px; padding:15px } .card-top { grid-row:1 / span 2; align-self:start; margin:0 } .card-index { display:none } .mode-card strong { align-self:end } .mode-card .card-description { margin-top:2px } .card-link { grid-column:2; padding-top:10px } .section-head { flex-direction:column } .comparison { grid-template-columns:1fr } .row > button { flex:1 1 auto } .footer-inner { display:block } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important } button:hover { transform:none } }
+  </style>
+</head>
+<body>
+  <div class="topline">
+    <div class="wrap topline-inner">
+      <div class="trust" aria-label="Status perangkat dan privasi">
+        <span class="trust-item"><i class="live-dot" aria-hidden="true"></i> Mode Offline Lokal (On-Device)</span>
+        <span class="trust-item"><span aria-hidden="true">⌑</span> Privasi: Data Tidak Disimpan ke Server</span>
+      </div>
+      <div class="settings" aria-label="Pengaturan tampilan">
+        <div class="setting-group" aria-label="Ukuran teks">
+          <span>Ukuran teks</span>
+          <button class="size-button" data-size="normal" aria-label="Gunakan ukuran teks normal" aria-pressed="true">A</button>
+          <button class="size-button" data-size="large" aria-label="Gunakan ukuran teks besar" aria-pressed="false">A+</button>
+          <button class="size-button" data-size="xlarge" aria-label="Gunakan ukuran teks ekstra besar" aria-pressed="false">A++</button>
+        </div>
+        <button id="contrastBtn" class="size-button" aria-label="Aktifkan tema kontras tinggi" aria-pressed="false">Kontras tinggi</button>
+      </div>
+    </div>
+  </div>
+  <header class="wrap masthead">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h12m0 0-4-4m4 4-4 4M20 16H8m0 0 4 4m-4-4 4-4"/></svg></div>
+      <div><p class="brand-name"><strong>JembatanKata AI</strong></p><p class="brand-subtitle">Asisten komunikasi inklusif di ruang publik</p></div>
+    </div>
+    <span class="local-tag">Berjalan di perangkat Anda</span>
+  </header>
+  <main class="wrap">
+      <section id="home" aria-labelledby="welcome">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Bantuan di ruang publik</p>
+          <h2 id="welcome" tabindex="-1">Apa yang ingin Anda <span>lakukan?</span></h2>
+          <p class="hero-intro">Pilih satu bantuan di bawah. Tiap mode punya petunjuk singkat dan demo yang bisa dicoba tanpa kamera atau mikrofon.</p>
+          <div class="hero-actions"><button class="primary" data-scroll="modeList">Lihat pilihan bantuan <span aria-hidden="true">↓</span></button></div>
+        </div>
+        <div class="hero-visual" aria-label="Cara memakai JembatanKata AI">
+          <span class="visual-label">Mulai dalam tiga langkah</span>
+          <div class="steps"><div class="step"><span class="step-number">1</span><p>Pilih bantuan yang Anda perlukan.</p></div><div class="step"><span class="step-number">2</span><p>Ikuti petunjuk di layar.</p></div><div class="step"><span class="step-number">3</span><p>Pilih demo untuk mencoba tanpa perangkat tambahan.</p></div></div>
+          <p class="steps-help">Mikrofon dan kamera hanya digunakan jika Anda mengaktifkannya.</p>
+        </div>
+      </div>
+      <div id="modeList" class="mode-heading"><div><h3>Pilih yang ingin dilakukan</h3><p>Tekan satu pilihan untuk membuka petunjuk dan tombolnya.</p></div></div>
+      <nav class="cards" aria-label="Pilih kebutuhan Anda">
+        <button class="mode-card" data-open="deaf"><span class="card-top"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M7 11h1m3 0h1m3 0h1" stroke-linecap="round"/></svg></span><span class="card-index">01</span></span><strong>Saya perlu membaca ucapan petugas</strong><span class="card-description">Lihat ucapan sebagai teks. Ketik balasan dan putar suaranya untuk petugas.</span><span class="card-link">Pilih bantuan ini <span aria-hidden="true">→</span></span></button>
+        <button class="mode-card" data-open="vision"><span class="card-top"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7m-7 3h7"/></svg></span><span class="card-index">02</span></span><strong>Saya perlu membaca dokumen</strong><span class="card-description">Dengarkan ringkasan contoh surat kontrol atau formulir loket.</span><span class="card-link">Pilih bantuan ini <span aria-hidden="true">→</span></span></button>
+        <button class="mode-card" data-open="alerts"><span class="card-top"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/><path d="M12 3V1"/></svg></span><span class="card-index">03</span></span><strong>Saya perlu tahu saat dipanggil</strong><span class="card-description">Tampilkan panggilan nomor antrean atau peringatan sirine.</span><span class="card-link">Pilih bantuan ini <span aria-hidden="true">→</span></span></button>
+      </nav>
+    </section>
+
+    <section id="deaf" class="panel" hidden aria-labelledby="deafTitle">
+      <div class="section-head"><div><p class="eyebrow">Bantuan 1 dari 3</p><h2 id="deafTitle" tabindex="-1">Baca ucapan, lalu balas</h2><p>Coba contoh dulu. Mikrofon bisa digunakan setelahnya.</p></div><button class="outline back" data-home aria-label="Kembali ke pilihan bantuan">← Ganti bantuan</button></div>
+      <ol class="step-list" aria-label="Langkah menggunakan bantuan"><li><b>1</b>Pilih contoh percakapan</li><li><b>2</b>Baca teks dan versi ringkas</li><li><b>3</b>Ketik balasan untuk petugas</li></ol>
+      <div class="action-panel"><h3>Coba tanpa mikrofon</h3><p>Pilih situasi untuk melihat contoh ucapan dan balasan.</p><div class="row"><button class="primary" data-sim="clinic">Coba: loket rumah sakit</button><button class="soft" data-sim="station">Coba: pengumuman stasiun</button></div></div>
+      <details class="advanced"><summary>Gunakan mikrofon untuk percakapan langsung</summary><p class="field-hint">Browser akan meminta izin mikrofon. Pemrosesan suara mengikuti kebijakan browser yang Anda gunakan.</p><div class="row"><button id="listenBtn" class="primary" aria-label="Mulai transkripsi suara dari mikrofon">Mulai dengarkan</button><button id="stopListen" class="outline" aria-label="Hentikan transkripsi suara" disabled>Hentikan</button><span class="live-indicator"><i id="micDot" class="live-dot" aria-hidden="true"></i><span id="micStatus" aria-live="polite">Mikrofon belum aktif</span></span></div></details>
+      <div class="row" style="margin-top:14px"><label class="toggle"><input id="noiseToggle" type="checkbox"> Peredam bising AI (simulasi)</label><label class="toggle"><input id="simplifyToggle" type="checkbox" checked> Tampilkan versi ringkas istilah medis/birokrasi</label></div>
+      <p class="field-hint">Ucapan asli tetap ditampilkan saat versi ringkas aktif. Peredam bising di prototipe ini hanya simulasi.</p>
+      <p id="isolation" class="status-note" aria-live="polite">Isolasi suara petugas nonaktif. Aktifkan untuk melihat simulasi.</p>
+      <div id="unclearBadge" class="badge" hidden role="status">Suara kurang jelas. Minta petugas mengulang.</div>
+      <div class="subpanel"><p class="label">Ucapan petugas</p><div id="transcript" class="subtitle" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">Pilih salah satu contoh di atas. Teks percakapan akan muncul di sini.</div><div id="comparison" class="comparison" hidden><article><h4>Ucapan asli</h4><p id="originalText"></p></article><article><h4>Versi ringkas</h4><p id="simpleText"></p></article></div></div>
+      <div class="subpanel"><h3 style="margin:0 0 8px">Balas ke petugas</h3><label class="sr-only" for="replyText">Teks balasan untuk petugas</label><textarea id="replyText" placeholder="Tulis pesan untuk petugas"></textarea><div class="quick-phrases" aria-label="Pilih frasa cepat"><button class="soft" data-phrase="Mohon bicara sedikit lebih pelan.">Bicara sedikit lebih pelan</button><button class="soft" data-phrase="Saya mau daftar ke Poli Umum.">Saya mau daftar ke Poli Umum</button><button class="soft" data-phrase="Terima kasih.">Terima kasih</button></div><div class="row"><button id="speakReply" class="primary">Bacakan balasan</button><button id="rotateBtn" class="outline" aria-pressed="false">Putar layar 180°</button><span id="speakStatus" aria-live="polite"></span></div></div>
+    </section>
+
+    <section id="vision" class="panel" hidden aria-labelledby="visionTitle">
+      <div class="section-head"><div><p class="eyebrow">Bantuan 2 dari 3</p><h2 id="visionTitle" tabindex="-1">Dengarkan isi dokumen</h2><p>Pilih salah satu contoh, lalu tekan tombol pindai.</p></div><button class="outline back" data-home aria-label="Kembali ke pilihan bantuan">← Ganti bantuan</button></div>
+      <ol class="step-list" aria-label="Langkah membaca dokumen"><li><b>1</b>Pilih contoh dokumen</li><li><b>2</b>Tekan pindai dan dengarkan panduan</li><li><b>3</b>Dengarkan ringkasan</li></ol>
+      <div class="action-panel"><h3>Pilih dokumen contoh</h3><p>Demo ini memakai teks contoh, tanpa mengaktifkan kamera.</p><div class="row"><label class="field" style="min-width:210px;flex:0 1 340px"><span class="sr-only">Pilih contoh dokumen</span><select id="sampleSelect" aria-label="Pilih contoh dokumen untuk simulasi"><option value="appointment">Surat jadwal kontrol rumah sakit</option><option value="registration">Formulir pendaftaran loket</option></select></label><button id="scanDemo" class="primary">Pindai dan bacakan ringkasan</button></div></div>
+      <p id="scanStatus" class="scan-status" aria-live="polite">Belum ada dokumen dipindai.</p>
+      <div class="subpanel"><h3 style="margin-top:0">Ringkasan dokumen</h3><p id="summaryText">Pilih contoh dokumen lalu tekan “Pindai dan bacakan ringkasan”.</p><div class="row"><button id="replaySummary" class="primary">Putar ulang ringkasan</button><button id="pauseSpeech" class="soft">Jeda atau lanjutkan</button><button id="readOriginal" class="soft">Baca teks lengkap</button><button id="rescan" class="outline">Pindai contoh lagi</button></div></div>
+      <details class="advanced"><summary>Gunakan kamera perangkat</summary><p class="field-hint">Pratinjau kamera tersedia. Pengenalan teks dari kamera belum aktif; gunakan contoh dokumen untuk mendengar hasil simulasi.</p><div class="scanner" id="scanner"><video id="camera" autoplay playsinline muted aria-label="Pratinjau kamera pemindai dokumen" hidden></video><div class="scanner-hint"><span class="scanner-icon" aria-hidden="true">▤</span><strong id="cameraHint">Tempatkan dokumen di dalam bingkai</strong><div>Pratinjau kamera perangkat</div></div></div><div class="row" style="margin-top:12px"><button id="cameraBtn" class="outline">Aktifkan kamera</button></div></details>
+      <p class="status-note">Panduan memakai suara Indonesia yang tersedia di perangkat. Kamera memerlukan izin browser dan koneksi HTTPS.</p>
+    </section>
+
+    <section id="alerts" class="panel" hidden aria-labelledby="alertsTitle">
+      <div class="section-head"><div><p class="eyebrow">Bantuan 3 dari 3</p><h2 id="alertsTitle" tabindex="-1">Lihat panggilan antrean</h2><p>Nomor contoh sudah terisi. Ubah jika ingin mencoba nomor lain.</p></div><button class="outline back" data-home aria-label="Kembali ke pilihan bantuan">← Ganti bantuan</button></div>
+      <ol class="step-list" aria-label="Langkah mencoba panggilan antrean"><li><b>1</b>Periksa nomor antrean</li><li><b>2</b>Tekan tombol simulasi</li><li><b>3</b>Lihat dan dengarkan peringatan</li></ol>
+      <div class="action-panel"><label class="field" for="queueInput">Nomor antrean Anda</label><p class="field-hint">Contoh: A-024</p><div class="row" style="margin-top:8px"><input id="queueInput" value="A-024" maxlength="12" autocomplete="off" aria-label="Nomor antrean Anda"><button id="queueDemo" class="primary">Simulasikan panggilan antrean</button></div></div>
+      <div class="row"><button id="sirenDemo" class="warning">Coba peringatan sirine</button><button id="clearAlert" class="outline">Bersihkan peringatan</button></div>
+      <div id="alertScreen" class="alert-screen" tabindex="-1" aria-live="assertive" aria-atomic="true"><h3>Siap memantau</h3><p>Panggilan antrean atau sirine akan tampil di sini.</p></div>
+      <p class="status-note">Getaran bergantung pada dukungan perangkat dan browser.</p>
+    </section>
+  </main>
+  <footer class="wrap footer"><div class="footer-inner"><span>JembatanKata AI</span><span>Contoh demo berjalan di halaman ini. Aplikasi tidak menyimpan data di server.</span></div></footer>
+  <script>
+  (()=>{'use strict';
+    const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+    $$('button').forEach(b=>{if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim())});
+    const supportsSpeech=()=>('speechSynthesis'in window), recognitionCtor=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const speak=(text,rate=1)=>{if(!supportsSpeech())return false;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';u.rate=rate;const voice=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('id'));if(voice)u.voice=voice;window.speechSynthesis.speak(u);return true};
+    const demos={clinic:{original:'Silakan melakukan verifikasi kepesertaan terlebih dahulu, kemudian mengambil nomor antrean untuk pemeriksaan di poliklinik penyakit dalam. Mohon siapkan kartu identitas dan kartu BPJS.',simple:'Periksa kartu identitas dan BPJS Anda. Ambil nomor antrean untuk berobat di Poli Penyakit Dalam.',unclear:true},station:{original:'Perhatian kepada seluruh penumpang kereta api tujuan Yogyakarta, keberangkatan yang semula dijadwalkan pukul 14.20 mengalami keterlambatan sekitar lima belas menit. Penumpang dipersilakan menunggu di peron tiga.',simple:'Kereta ke Yogyakarta terlambat sekitar 15 menit. Kereta berangkat dari peron 3. Mohon menunggu.',unclear:false}};
+    const docs={appointment:{title:'Surat Jadwal Kontrol Rumah Sakit',summary:'Jadwal kontrol Anda adalah Selasa, 15 Desember 2026, pukul 09.30 di Poli Jantung. Datang 30 menit lebih awal dan bawa kartu identitas, kartu BPJS, serta hasil pemeriksaan sebelumnya.',original:'RUMAH SAKIT UMUM DAERAH — SURAT KETERANGAN KONTROL. Pasien diminta hadir kembali pada hari Selasa, 15 Desember 2026, pukul 09.30 WIB di Poliklinik Jantung, lantai 2. Harap melakukan registrasi di loket rawat jalan paling lambat 30 menit sebelum jadwal. Dokumen yang wajib dibawa: kartu identitas, kartu BPJS Kesehatan, dan hasil pemeriksaan penunjang sebelumnya. Apabila berhalangan hadir, silakan menghubungi bagian pendaftaran untuk penjadwalan ulang.'},registration:{title:'Formulir Pendaftaran Loket',summary:'Untuk mendaftar, siapkan nama lengkap, tanggal lahir, nomor telepon, kartu identitas, dan kartu BPJS bila ada. Setelah formulir diisi, serahkan ke petugas loket.',original:'FORMULIR PENDAFTARAN PENGUNJUNG — Isi data dengan lengkap dan jelas: nama sesuai identitas, tempat dan tanggal lahir, alamat domisili, nomor telepon aktif, tujuan kunjungan, serta nomor peserta Jaminan Kesehatan Nasional apabila tersedia. Lampirkan fotokopi kartu identitas dan kartu peserta. Serahkan formulir kepada petugas loket untuk proses verifikasi dan penerbitan nomor antrean.'}};
+    const showMode=id=>{$('#home').hidden=!!id;$$('.panel').forEach(p=>p.hidden=p.id!==id);if(!id){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('#welcome').focus({preventScroll:true})}else{const panel=document.getElementById(id);panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});panel.querySelector('h2').focus({preventScroll:true})}};
+    $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})));
+    $$('[data-open]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.open)));$$('[data-home]').forEach(b=>b.addEventListener('click',()=>showMode(null)));
+    $$('[data-size]').forEach(b=>b.addEventListener('click',()=>{$('body').classList.remove('large','xlarge');if(b.dataset.size!=='normal')$('body').classList.add(b.dataset.size);$$('[data-size]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))})}));
+    $('#contrastBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('high-contrast');e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.setAttribute('aria-label',on?'Nonaktifkan tema kontras tinggi':'Aktifkan tema kontras tinggi')});
+    let recognition=null;if(recognitionCtor){recognition=new recognitionCtor();recognition.lang='id-ID';recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{$('#transcript').textContent=[...e.results].map(r=>r[0].transcript).join(' ');$('#comparison').hidden=true;$('#unclearBadge').hidden=true};recognition.onerror=e=>{$('#micStatus').textContent=e.error==='not-allowed'?'Izin mikrofon ditolak. Gunakan demo.':'Transkripsi berhenti: '+e.error;$('#micDot').classList.remove('on');$('#stopListen').disabled=true};recognition.onend=()=>{$('#micStatus').textContent='Mikrofon belum aktif';$('#micDot').classList.remove('on');$('#stopListen').disabled=true}}
+    $('#listenBtn').addEventListener('click',()=>{if(!recognition){$('#micStatus').textContent='Web Speech API tidak didukung. Gunakan demo.';return}try{recognition.start();$('#stopListen').disabled=false;$('#micStatus').textContent='Mendengarkan dalam Bahasa Indonesia';$('#micDot').classList.add('on')}catch{$('#micStatus').textContent='Mikrofon sedang aktif atau tidak tersedia.'}});$('#stopListen').addEventListener('click',()=>recognition?.stop());
+    $$('[data-sim]').forEach(b=>b.addEventListener('click',()=>{const d=demos[b.dataset.sim];$('#transcript').textContent=d.original;$('#originalText').textContent=d.original;$('#simpleText').textContent=d.simple;$('#comparison').hidden=!$('#simplifyToggle').checked;$('#unclearBadge').hidden=!d.unclear;$('#micStatus').textContent='Demo aktif. Mikrofon tidak digunakan.';$('#isolation').textContent=$('#noiseToggle').checked?'Isolasi suara petugas aktif (simulasi).':'Isolasi suara petugas nonaktif. Aktifkan untuk melihat simulasi.';$('#transcript').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});$('#transcript').focus({preventScroll:true})}));
+    $('#noiseToggle').addEventListener('change',e=>{$('#isolation').textContent=e.target.checked?'Isolasi suara petugas aktif (simulasi).':'Isolasi suara petugas nonaktif. Aktifkan untuk melihat simulasi.'});$('#simplifyToggle').addEventListener('change',e=>{$('#comparison').hidden=!e.target.checked||!$('#originalText').textContent});
+    $$('[data-phrase]').forEach(b=>b.addEventListener('click',()=>$('#replyText').value=b.dataset.phrase));$('#speakReply').addEventListener('click',()=>{const t=$('#replyText').value.trim();if(!t){$('#speakStatus').textContent='Tulis atau pilih frasa terlebih dahulu.';return}$('#speakStatus').textContent=speak(t)?'Membacakan balasan dalam Bahasa Indonesia.':'Suara tidak didukung browser ini.'});
+    $('#rotateBtn').addEventListener('click',e=>{const on=!document.body.classList.contains('rotated');document.body.classList.toggle('rotated',on);e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?'Kembalikan tampilan':'Putar layar 180°';e.currentTarget.setAttribute('aria-label',on?'Kembalikan tampilan':'Putar layar 180°')});
+    let cameraStream=null,scanTimer=[];const stopCamera=()=>{if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}$('#camera').hidden=true;$('#cameraHint').textContent='Tempatkan dokumen di dalam bingkai';$('#cameraBtn').textContent='Aktifkan kamera'};
+    $('#cameraBtn').addEventListener('click',async()=>{if(cameraStream){stopCamera();$('#scanStatus').textContent='Kamera dimatikan.';return}if(!navigator.mediaDevices?.getUserMedia){$('#scanStatus').textContent='Kamera tidak didukung. Anda tetap dapat memakai demo.';return}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=cameraStream;$('#camera').hidden=false;$('#cameraHint').textContent='Arahkan kamera hingga dokumen terlihat';$('#cameraBtn').textContent='Matikan kamera';$('#scanStatus').textContent='Kamera aktif. Pilih simulasi untuk membaca contoh dokumen.'}catch{$('#scanStatus').textContent='Kamera tidak dapat diakses. Periksa izin browser atau gunakan demo.'}});
+    const vibrate=p=>{try{navigator.vibrate?.(p)}catch{}};$('#scanDemo').addEventListener('click',()=>{scanTimer.forEach(clearTimeout);scanTimer=[];const d=docs[$('#sampleSelect').value];$('#summaryText').textContent='Memindai '+d.title+'…';$('#scanStatus').textContent='Geser sedikit ke kanan…';speak('Geser sedikit ke kanan.');scanTimer.push(setTimeout(()=>{$('#scanStatus').textContent='Posisi pas, memotret otomatis…';speak('Posisi pas, memotret otomatis.')},1800));scanTimer.push(setTimeout(()=>{vibrate([70,50,70]);$('#scanStatus').textContent='Pemindaian contoh selesai. Hasil sedikit buram; ringkasan tetap tersedia.';$('#summaryText').textContent=d.summary+' Hasil contoh sedikit buram. Periksa informasi penting pada dokumen asli.';speak('Hasil pindai sedikit buram. '+d.summary)},3500))});
+    $('#replaySummary').addEventListener('click',()=>speak($('#summaryText').textContent));$('#pauseSpeech').addEventListener('click',()=>{if(speechSynthesis.speaking)speechSynthesis.paused?speechSynthesis.resume():speechSynthesis.pause();else $('#scanStatus').textContent='Belum ada bacaan yang sedang diputar.'});$('#readOriginal').addEventListener('click',()=>{speak(docs[$('#sampleSelect').value].original,.92);$('#scanStatus').textContent='Membacakan teks asli dokumen.'});$('#rescan').addEventListener('click',()=>{$('#scanStatus').textContent='Siap pindai ulang. Pilih contoh dokumen dan mulai simulasi.';$('#summaryText').textContent='Hasil ringkasan akan muncul di sini.';scanTimer.forEach(clearTimeout)});
+    const announceAlert=()=>{$('#alertScreen').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});$('#alertScreen').focus({preventScroll:true})};
+    $('#queueDemo').addEventListener('click',()=>{const n=$('#queueInput').value.trim().toUpperCase()||'A-024';$('#alertScreen').classList.remove('urgent');$('#alertScreen').innerHTML='<h3>Nomor antrean Anda dipanggil</h3><p>Silakan menuju loket pelayanan.</p><div class="queue-number"></div>';$('#alertScreen').querySelector('.queue-number').textContent=n;announceAlert();vibrate([180,100,180,100,350]);speak('Nomor antrean '+n+', silakan menuju loket pelayanan.')});$('#sirenDemo').addEventListener('click',()=>{$('#alertScreen').classList.add('urgent');$('#alertScreen').innerHTML='<h3>Peringatan darurat</h3><p>Simulasi sirine aktif. Ikuti arahan petugas dan menuju jalur evakuasi terdekat.</p>';announceAlert();vibrate([500,200,500,200,900]);speak('Peringatan darurat. Ikuti arahan petugas dan menuju jalur evakuasi terdekat.')});$('#clearAlert').addEventListener('click',()=>{$('#alertScreen').classList.remove('urgent');$('#alertScreen').innerHTML='<h3>Siap memantau</h3><p>Panggilan antrean atau sirine akan tampil di sini.</p>';vibrate(0)});
+    window.addEventListener('pagehide',()=>{recognition?.stop();stopCamera();speechSynthesis?.cancel()});
+  })();
+  </script>
+</body>
+</html>
