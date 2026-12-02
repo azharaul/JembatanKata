@@ -631,6 +631,7 @@ body {
 .reply-action {
   display: grid;
   gap: var(--space-xs);
+  min-width: 0;
   padding: var(--space-sm);
   border: var(--rule-hair) solid var(--color-rule);
   background: var(--color-paper-3);
@@ -638,6 +639,15 @@ body {
 
 .reply-speak {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+.reply-speak span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .reply-status {
@@ -948,6 +958,24 @@ details.disclosure summary {
   .comparison-grid,
   .detail-list-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  #visionCaptureArea.is-camera-active .quality-plate {
+    order: 0;
+    margin-bottom: 0;
+  }
+
+  #visionCaptureArea.is-camera-active .scanner-box {
+    order: 1;
+    margin-bottom: 0;
+  }
+
+  #visionCaptureArea.is-camera-active #captureScanBtn {
+    order: 2;
+  }
+
+  #visionCaptureArea.is-camera-active .action-pair {
+    order: 3;
   }
 
   .reply-phrases {

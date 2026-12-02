@@ -128,6 +128,7 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
       cameraStream.getTracks().forEach((track) => track.stop());
       cameraStream = null;
     }
+    el.captureArea.classList.remove('is-camera-active');
     el.camera.srcObject = null;
     el.camera.hidden = true;
     el.scannerBox.classList.remove('is-active');
@@ -395,6 +396,7 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
         audio: false,
       });
+      el.captureArea.classList.add('is-camera-active');
       el.scannerBox.hidden = false;
       el.scannerBox.classList.add('is-active');
       el.camera.srcObject = cameraStream;
@@ -412,6 +414,10 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
           interrupt: true,
           preferAi: false,
         });
+      }
+      if (window.matchMedia('(max-width: 48rem)').matches) {
+        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        requestAnimationFrame(() => el.qualityPlate.scrollIntoView({ behavior, block: 'start' }));
       }
       startQualityLoop();
     } catch {
