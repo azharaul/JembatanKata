@@ -5,7 +5,7 @@ Asisten komunikasi inklusif untuk penyandang tunanetra, low-vision, dan tunarung
 ## Fitur Utama (Antarmuka 2 Mode 1-Ketuk *Mobile-First*)
 
 - **Mode Teman Tuli (`Dengarkan` → `#deaf` & `#alerts`)**:
-  - **Ucapan petugas (`#deaf`)**: transkripsi suara Bahasa Indonesia via Web Speech API + *fallback* **Gemini Transcribe** (`/api/transcribe`), penyederhanaan istilah medis/birokrasi secara *real-time* via **Gemini API** (`/api/simplify`), filter suara `300-3400 Hz` dan deteksi kebisingan Web Audio *on-device*, balasan teks-ke-suara, serta putar layar 180 derajat.
+  - **Ucapan petugas (`#deaf`)**: transkripsi suara Bahasa Indonesia via Web Speech API + *fallback* **Gemini Transcribe** (`/api/transcribe`), penyederhanaan istilah medis/birokrasi secara *real-time* via **Gemini API** (`/api/simplify`), filter suara `300-3400 Hz` dan deteksi kebisingan Web Audio *on-device*, serta balasan teks-ke-suara dengan tombol aksi utama yang mudah dijangkau di ponsel.
   - **Antrean & sirine (`#alerts`)**: tab terpadu untuk pemantauan mikrofon berkelanjutan yang mencocokkan nomor antrean Indonesia (angka maupun ejaan kata) + analisis FFT Web Audio *on-device* untuk mendeteksi sirine darurat, lengkap dengan layar kontras tinggi, getaran, serta simulasi uji coba.
 - **Mode Teman Tunanetra (`Baca Teks` → `#vision`)**:
   - Kamera langsung dengan panduan kualitas on-device (cek pencahayaan gelap/silau, deteksi buram, dan potret otomatis).

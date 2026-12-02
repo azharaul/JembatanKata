@@ -39,7 +39,6 @@ export function initMode1({ speech, onAiUsed, onLocalUsed }) {
     replyText: document.getElementById('replyText'),
     speakReply: document.getElementById('speakReply'),
     speakStatus: document.getElementById('speakStatus'),
-    rotateBtn: document.getElementById('rotateBtn'),
   };
 
   if (!el.panel) return { stop: () => {} };
@@ -430,13 +429,6 @@ export function initMode1({ speech, onAiUsed, onLocalUsed }) {
     el.speakStatus.textContent = ok
       ? 'Membacakan balasan dalam Bahasa Indonesia.'
       : 'Suara Bahasa Indonesia tidak tersedia saat offline tanpa paket suara perangkat.';
-  });
-
-  el.rotateBtn.addEventListener('click', (e) => {
-    const rotated = !document.body.classList.contains('rotated');
-    document.body.classList.toggle('rotated', rotated);
-    e.currentTarget.setAttribute('aria-pressed', String(rotated));
-    e.currentTarget.textContent = rotated ? 'Kembalikan layar' : 'Putar layar 180 derajat';
   });
 
   return {

@@ -205,19 +205,24 @@
 
       <div class="work-well">
         <h3>Balas ke petugas</h3>
-        <div class="field" style="margin-bottom:var(--space-sm)">
+        <div class="field reply-field">
           <label for="replyText">Pesan balasan Anda</label>
           <textarea id="replyText" placeholder="Contoh: Mohon bicara lebih pelan"></textarea>
         </div>
-        <div class="row" style="margin-bottom:var(--space-sm)">
+        <div class="reply-phrases" role="group" aria-label="Frasa balasan cepat">
           <button type="button" class="btn" data-phrase="Mohon bicara sedikit lebih pelan.">Bicara lebih pelan</button>
           <button type="button" class="btn" data-phrase="Saya mau daftar ke Poli Umum.">Daftar Poli Umum</button>
           <button type="button" class="btn" data-phrase="Terima kasih.">Terima kasih</button>
         </div>
-        <div class="row">
-          <button type="button" id="speakReply" class="btn">Bacakan balasan</button>
-          <button type="button" id="rotateBtn" class="btn" aria-pressed="false">Putar layar 180 derajat</button>
-          <span id="speakStatus" class="helper-line" aria-live="polite"></span>
+        <div class="reply-action">
+          <button type="button" id="speakReply" class="btn btn--primary btn--large reply-speak">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+              <path d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>
+            </svg>
+            <span>Bacakan balasan</span>
+          </button>
+          <span id="speakStatus" class="helper-line reply-status" aria-live="polite"></span>
         </div>
       </div>
 

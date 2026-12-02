@@ -16,7 +16,7 @@ Uji melalui URL HTTPS (mis. hasil deploy Vercel) agar izin kamera dan mikrofon b
   - Setelah dokumen dipindai, pastikan fokus berpindah ke judul hasil ringkasan (`#summaryHeading`), dan tombol kontrol audio (`Bacakan ringkasan`, `Jeda suara`, `Bacakan teks lengkap`, `Salin teks`, `Pindai ulang`) memiliki label yang jelas.
 - **Mode Teman Tuli — Ucapan & Antrean (`#deaf` / `#alerts`)**:
   - Uji navigasi tab atas (`Ucapan petugas` dan `Antrean & sirine`) yang mudah dijangkau dengan satu ibu jari di ponsel.
-  - Uji penekanan tombol **Mulai dengarkan**, keterbacaan `#transcript`, `#unclearBadge`, panel **Versi ringkas AI** (`#simpleText` dan poin tindakan), serta fitur **Putar layar 180 derajat** saat menghadap petugas loket.
+  - Uji penekanan tombol **Mulai dengarkan**, keterbacaan `#transcript`, `#unclearBadge`, panel **Versi ringkas AI** (`#simpleText` dan poin tindakan), dan tombol utama **Bacakan balasan** setelah memilih atau mengetik frasa.
 - **Tab Antrean & Sirine (`#alerts`)**:
   - Pastikan kolom `#queueInput` terlabeli `Nomor antrean Anda`, status `#alertMonitorStatus` diumumkan melalui `aria-live`, dan saat peringatan aktif (`is-called` / `is-urgent`), tombol **Bersihkan peringatan** muncul tepat di bawah kartu peringatan.
 
