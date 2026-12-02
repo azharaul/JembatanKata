@@ -1,0 +1,18 @@
+{
+  "name": "jembatankata",
+  "version": "1.1.0",
+  "description": "JembatanKata AI — Asisten komunikasi inklusif di ruang publik dengan Gemini API untuk pemindaian dokumen tunanetra dan dukungan komunikasi tunarungu.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azharaul/JembatanKata.git"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^3.6.1"
+  }
+}

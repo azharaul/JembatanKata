@@ -1,0 +1,10 @@
+{
+  "name": "JembatanKata AI",
+  "short_name": "JembatanKata",
+  "description": "Asisten komunikasi inklusif tunanetra dan tunarungu di ruang publik dengan pemindai dokumen Gemini AI.",
+  "start_url": "/#vision",
+  "display": "standalone",
+  "background_color": "#eef0f4",
+  "theme_color": "#1a2033",
+  "lang": "id"
+}

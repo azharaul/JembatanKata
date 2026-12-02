@@ -1,23 +1,48 @@
 # JembatanKata AI
 
-Prototipe satu halaman untuk bantuan komunikasi di ruang publik. Dibuat dengan HTML, CSS, dan JavaScript tanpa backend atau API key.
+Asisten komunikasi inklusif untuk penyandang tunanetra, low-vision, dan tunarungu di ruang publik (rumah sakit, stasiun, dan loket pelayanan).
 
-## Jalankan lokal
+## Fitur Utama
 
-Buka index.html di browser. Demo tidak memerlukan kamera atau mikrofon. Browser meminta izin jika Anda memilih fitur tersebut.
+- **Mode 1 — Baca Ucapan Petugas (`#deaf`)**: transkripsi suara berbahasa Indonesia melalui Web Speech API, perbandingan ucapan asli vs versi ringkas (simulasi), balasan teks-ke-suara, dan putar layar 180 derajat.
+- **Mode 2 — Baca dan Dengarkan Dokumen dengan Gemini AI (`#vision`)**:
+  - Kamera langsung dengan panduan kualitas on-device (cek pencahayaan gelap/silau, deteksi buram, dan potret otomatis).
+  - Unggah foto dokumen atau tempel gambar (`Ctrl+V`) untuk dibaca oleh **Gemini API** (`/api/analyze-document`) secara *stateless* tanpa penyimpanan di server.
+  - Output terstruktur berbahasa Indonesia: ringkasan singkat, poin penting (tanggal, jam, lokasi, syarat dokumen), peringatan bila bagian buram/terpotong, teks lengkap OCR, serta pembacaan suara Bahasa Indonesia alami via **Gemini TTS** (`/api/tts`) dengan kontrol kecepatan (`0.85x`, `1.0x`, `1.2x`).
+  - Contoh dokumen bawaan untuk uji coba offline tanpa kamera atau API key.
+- **Mode 3 — Pantau Panggilan Antrean (`#alerts`)**: simulasi panggilan nomor antrean kontras tinggi, peringatan darurat, getaran perangkat, dan suara.
+- **Aksesibilitas**: ukuran teks (`A`, `A+`, `A++`), tema kontras tinggi, kecepatan suara, navigasi keyboard (`Alt+1/2/3`, `Esc`), dan dukungan pembaca layar.
 
-## Deploy permanen ke Vercel
+## Menjalankan Secara Lokal
 
-1. Simpan berkas proyek di repository Git.
-2. Di Vercel, pilih **Add New → Project** lalu impor repository.
-3. Pilih preset **Other**. Kosongkan perintah build dan output directory.
-4. Tekan **Deploy**. index.html akan menjadi halaman utama.
+1. Pasang dependensi:
 
-Unggah langsung melalui Vercel Drop dapat menghasilkan domain sementara. Hubungkan repository untuk deploy dan pembaruan yang menetap.
+```bash
+npm install
+```
 
-## Batasan demo
+2. Salin `.env.example` menjadi `.env.local` dan isi `GEMINI_API_KEY` dari Google AI Studio:
 
-- Transkripsi memakai Web Speech API jika tersedia. Pemrosesan audio mengikuti kebijakan browser.
-- Contoh pindai membacakan teks yang disiapkan. OCR dari kamera belum aktif.
-- Peredam bising hanya simulasi tampilan.
-- Suara dan getaran mengikuti dukungan browser dan perangkat.
+```env
+GEMINI_API_KEY=isi_kunci_api_gemini_anda
+```
+
+3. Jalankan server pengembangan lokal (melayani halaman statis, `/api/analyze-document`, dan `/api/tts`):
+
+```bash
+npm run dev
+```
+
+Buka `http://127.0.0.1:3000`.
+
+4. Jalankan pengujian otomatis:
+
+```bash
+npm test
+```
+
+## Deploy ke Vercel
+
+1. Hubungkan repository ke Vercel.
+2. Buka **Project Settings → Environment Variables**, lalu tambahkan `GEMINI_API_KEY`.
+3. Biarkan build command kosong (preset **Other**); Vercel otomatis menjalankan `api/analyze-document.js` dan `api/tts.js` sebagai Serverless Function.
