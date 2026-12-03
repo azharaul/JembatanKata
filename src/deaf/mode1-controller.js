@@ -38,6 +38,10 @@ export function initMode1({ speech, onAiUsed, onLocalUsed }) {
     isolation: document.getElementById('isolation'),
     replyText: document.getElementById('replyText'),
     speakReply: document.getElementById('speakReply'),
+    showReply: document.getElementById('showReply'),
+    replyDialog: document.getElementById('replyDialog'),
+    replyDialogTitle: document.getElementById('replyDialogTitle'),
+    displayedReply: document.getElementById('displayedReply'),
     speakStatus: document.getElementById('speakStatus'),
   };
 
@@ -412,23 +416,49 @@ export function initMode1({ speech, onAiUsed, onLocalUsed }) {
     btn.addEventListener('click', () => {
       el.replyText.value = btn.dataset.phrase || '';
       el.replyText.removeAttribute('aria-invalid');
+      el.speakStatus.textContent = '';
     });
   });
 
-  el.speakReply.addEventListener('click', async () => {
+  el.replyText.addEventListener('input', () => {
+    el.replyText.removeAttribute('aria-invalid');
+    el.speakStatus.textContent = '';
+  });
+
+  const getReply = () => {
     const text = el.replyText.value.trim();
     if (!text) {
       el.replyText.setAttribute('aria-invalid', 'true');
       el.speakStatus.textContent = 'Tulis atau pilih frasa balasan terlebih dahulu.';
       el.replyText.focus();
-      return;
+      return '';
     }
     el.replyText.removeAttribute('aria-invalid');
+    return text;
+  };
+
+  el.showReply.addEventListener('click', () => {
+    const text = getReply();
+    if (!text || el.replyDialog.open) return;
+    el.speakStatus.textContent = '';
+    el.displayedReply.textContent = text;
+    el.replyDialog.showModal();
+    el.replyDialogTitle.focus();
+  });
+
+  el.replyDialog.addEventListener('close', () => {
+    el.displayedReply.textContent = '';
+    if (!el.panel.hidden) el.showReply.focus();
+  });
+
+  el.speakReply.addEventListener('click', async () => {
+    const text = getReply();
+    if (!text) return;
     el.speakStatus.textContent = 'Menyiapkan suara Bahasa Indonesia...';
     const ok = await speech.speak(text);
     el.speakStatus.textContent = ok
       ? 'Membacakan balasan dalam Bahasa Indonesia.'
-      : 'Suara Bahasa Indonesia tidak tersedia saat offline tanpa paket suara perangkat.';
+      : 'Suara tidak tersedia. Anda bisa memilih Tampilkan ke petugas.';
   });
 
   return {
@@ -436,6 +466,7 @@ export function initMode1({ speech, onAiUsed, onLocalUsed }) {
       if (simplifyTimer) clearTimeout(simplifyTimer);
       simplifyAbort?.abort();
       stopListening();
+      if (el.replyDialog.open) el.replyDialog.close();
     },
   };
 }

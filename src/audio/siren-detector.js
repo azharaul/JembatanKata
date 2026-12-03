@@ -107,7 +107,7 @@ export function createSirenTracker({
   };
 }
 
-export async function startSirenMicMonitor({ onSiren, onFrame } = {}) {
+export async function startSirenMicMonitor({ onSiren, onFrame, onAnalysisState } = {}) {
   const tracker = createSirenTracker();
   const analyserHandle = await openMicAnalyser({
     fftSize: 2048,
@@ -115,6 +115,7 @@ export async function startSirenMicMonitor({ onSiren, onFrame } = {}) {
     highpassHz: 180,
     lowpassHz: 4500,
     noiseSuppression: false,
+    onAnalysisState,
     onFrame: ({ timeBuf, freqBuf, sampleRate, fftSize }) => {
       const frame = analyzeSirenFrame({ timeBuf, freqBuf, sampleRate, fftSize });
       const decision = tracker.push(frame);
@@ -129,6 +130,9 @@ export async function startSirenMicMonitor({ onSiren, onFrame } = {}) {
 
   return {
     stream: analyserHandle.stream,
+    get analysisActive() {
+      return analyserHandle.analysisActive;
+    },
     reset: () => tracker.reset(),
     stop: analyserHandle.stop,
   };

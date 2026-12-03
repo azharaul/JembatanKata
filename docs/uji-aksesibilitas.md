@@ -12,13 +12,19 @@ Uji melalui URL HTTPS (mis. hasil deploy Vercel) agar izin kamera dan mikrofon b
   - Pastikan tombol **Pengaturan** membuka dialog modal, tombol **Tutup** mengembalikan fokus ke tombol **Pengaturan**, dan opsi ukuran teks (`A`, `A+`, `A++`), kontras tinggi, serta **Sapaan suara saat pemindai dibuka** terbaca jelas.
 - **Mode Teman Tunanetra — Baca Teks (`#vision`)**:
   - Pastikan dua tombol utama (**Pindai dengan kamera** dan **Pilih foto dokumen**) terfokus berurutan dengan target sentuh minimal `48px`.
-  - Pastikan `#qualityPlate` (`role="status"`, `aria-live="polite"`) membacakan perubahan status cahaya/ketajaman tanpa bertabrakan terus-menerus.
-  - Setelah dokumen dipindai, pastikan fokus berpindah ke judul hasil ringkasan (`#summaryHeading`), dan tombol kontrol audio (`Bacakan ringkasan`, `Jeda suara`, `Bacakan teks lengkap`, `Salin teks`, `Pindai ulang`) memiliki label yang jelas.
+  - Setelah izin kamera diberikan, pastikan status kualitas, pratinjau, dan **Potret sekarang** muncul berdekatan. Uji ukuran A++ di layar kecil. Fokus awal kamera harus mencapai **Potret sekarang**.
+  - Dengarkan panduan cahaya dan ketajaman dengan **Panduan suara posisi kamera** aktif dan nonaktif. Pastikan pembaca layar dan panduan aplikasi tidak berulang untuk petunjuk yang sama.
+  - Minta pengguna memindai surat contoh dan menyebutkan jadwal yang didapat. Pastikan fokus berpindah ke judul hasil dan tombol baca serta salin hanya memakai hasil saat ini.
+  - Setelah pemindaian berhasil, coba berkas yang gagal dibaca atau putuskan koneksi sebelum memindai lagi. Pastikan fokus mengumumkan error, hasil lama tidak dapat dibaca atau disalin, dan **Coba lagi** mengembalikan fokus ke **Pindai dengan kamera**.
 - **Mode Teman Tuli — Ucapan & Antrean (`#deaf` / `#alerts`)**:
   - Uji navigasi tab atas (`Ucapan petugas` dan `Antrean & sirine`) yang mudah dijangkau dengan satu ibu jari di ponsel.
   - Uji penekanan tombol **Mulai dengarkan**, keterbacaan `#transcript`, `#unclearBadge`, panel **Versi ringkas AI** (`#simpleText` dan poin tindakan), dan tombol utama **Bacakan balasan** setelah memilih atau mengetik frasa.
+  - Minta pengguna menanggapi ucapan petugas tanpa mengandalkan suara. Pilih **Tampilkan ke petugas** dan cek teks tetap terbaca pada A++, termasuk pesan panjang. Saat dialog ditutup, fokus harus kembali ke tombol pembuka.
 - **Tab Antrean & Sirine (`#alerts`)**:
-  - Pastikan kolom `#queueInput` terlabeli `Nomor antrean Anda`, status `#alertMonitorStatus` diumumkan melalui `aria-live`, dan saat peringatan aktif (`is-called` / `is-urgent`), tombol **Bersihkan peringatan** muncul tepat di bawah kartu peringatan.
+  - Pastikan status **Antrean** dan **Sirine** terlihat sebelum kartu peringatan. Saat memakai transkripsi Gemini, putuskan koneksi dan cek bahwa status antrean berubah sendiri. Jika analisis sirine tetap berjalan, statusnya harus tetap **Aktif di perangkat**.
+  - Pastikan kolom **Nomor antrean Anda** terlabeli dan **Bersihkan peringatan** muncul di bawah kartu peringatan setelah simulasi.
+
+Saat menguji dengan pengguna sasaran, berikan tujuan tugas tanpa menjelaskan langkah. Catat apakah pengguna bisa menyelesaikannya sendiri dan menyebutkan informasi yang benar, termasuk setelah satu kegagalan.
 
 ## 2. Uji Lapangan di Ruang Publik (RS, Stasiun, Loket)
 

@@ -51,6 +51,7 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
     panel: document.getElementById('vision'),
     captureArea: document.getElementById('visionCaptureArea'),
     resultPlate: document.getElementById('visionResultPlate'),
+    resultContent: document.getElementById('scanResultContent'),
     summaryHeading: document.getElementById('summaryHeading'),
     cameraBtn: document.getElementById('cameraBtn'),
     captureScanBtn: document.getElementById('captureScanBtn'),
@@ -78,6 +79,7 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
     summaryText: document.getElementById('summaryText'),
     keyDetailsList: document.getElementById('keyDetailsList'),
     ocrOriginalText: document.getElementById('ocrOriginalText'),
+    ocrDetails: document.getElementById('ocrDetails'),
     replaySummary: document.getElementById('replaySummary'),
     pauseSpeech: document.getElementById('pauseSpeech'),
     readOriginal: document.getElementById('readOriginal'),
@@ -94,28 +96,41 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
   const guideTracker = createGuideTracker({ requiredSteadyFrames: 2, speechCooldownMs: 4500 });
 
   let cameraStream = null;
+  let openingCamera = false;
   let guideTimer = null;
-  let demoTimers = [];
+  let demoTimer = null;
+  let scanVersion = 0;
+  let scanRequest = null;
   let isScanning = false;
+  let activeSummary = '';
   let activeOriginalText = '';
   let lastSummarySpeechText = '';
 
-  const clearDemoTimers = () => {
-    demoTimers.forEach((id) => clearTimeout(id));
-    demoTimers = [];
-  };
-
   const setQualityState = (tone, message) => {
     el.qualityPlate.dataset.quality = tone;
-    el.qualityText.textContent = message;
+    if (el.qualityText.textContent !== message) el.qualityText.textContent = message;
   };
 
   const setBusy = (busy) => {
     isScanning = busy;
     el.captureScanBtn.disabled = busy || !cameraStream;
+    el.cameraBtn.disabled = busy || openingCamera;
+    el.docFileInput.disabled = busy;
     el.scanDemo.disabled = busy;
     el.captureScanBtn.setAttribute('aria-busy', String(busy));
     el.scanDemo.setAttribute('aria-busy', String(busy));
+  };
+
+  const cancelScan = () => {
+    scanVersion += 1;
+    clearTimeout(demoTimer);
+    demoTimer = null;
+    scanRequest?.abort();
+    scanRequest = null;
+    if (openingCamera || isScanning) {
+      openingCamera = false;
+      setBusy(false);
+    }
   };
 
   const stopCamera = () => {
@@ -134,9 +149,9 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
     el.scannerBox.classList.remove('is-active');
     el.cameraBtn.textContent = 'Pindai dengan kamera';
     el.cameraBtn.classList.add('btn--primary');
-    el.cameraBtn.setAttribute('aria-pressed', 'false');
     el.captureScanBtn.hidden = true;
     el.captureScanBtn.disabled = true;
+    el.qualityPlate.hidden = true;
     if (el.capturedPreview.hidden) {
       el.scannerBox.hidden = true;
       el.scannerOverlay.hidden = false;
@@ -171,21 +186,75 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
     el.keyDetailsList.hidden = false;
   };
 
+  const resetResult = () => {
+    clearErrorAndWarning();
+    activeSummary = '';
+    activeOriginalText = '';
+    lastSummarySpeechText = '';
+    el.resultContent.hidden = true;
+    el.summaryText.textContent = '';
+    el.ocrOriginalText.textContent = '';
+    el.ocrDetails.open = false;
+    el.ocrDetails.hidden = true;
+    el.docTypeBadge.hidden = true;
+    el.clarityBadge.hidden = true;
+    renderKeyDetails([]);
+    for (const control of [el.replaySummary, el.pauseSpeech, el.readOriginal, el.copyOcrBtn]) {
+      control.disabled = true;
+    }
+  };
+
+  const resetPreview = () => {
+    el.capturedPreview.hidden = true;
+    el.capturedPreview.src = PLACEHOLDER_PREVIEW_SRC;
+    el.scannerBox.hidden = true;
+  };
+
+  const beginScan = () => {
+    cancelScan();
+    stopCamera();
+    speech.stop();
+    resetPreview();
+    resetResult();
+    el.resultPlate.hidden = true;
+    el.captureArea.hidden = false;
+    el.scanStatus.textContent = 'Menyiapkan pemindaian.';
+    if (el.panel.contains(document.activeElement)) el.scanStatus.focus({ preventScroll: true });
+    setBusy(true);
+    return scanVersion;
+  };
+
   const showResultView = () => {
     el.resultPlate.hidden = false;
     el.captureArea.hidden = true;
-    el.summaryHeading?.focus({ preventScroll: true });
+    el.summaryHeading.focus();
   };
 
   const showCaptureView = () => {
     el.resultPlate.hidden = true;
     el.captureArea.hidden = false;
-    el.cameraBtn?.focus({ preventScroll: true });
+    el.cameraBtn.focus();
   };
 
-  const renderDocumentResult = (doc, sourceLabel) => {
+  const showScanError = (message) => {
+    resetResult();
+    resetPreview();
+    el.scanStatus.textContent = '';
+    el.scanErrorBanner.textContent = message;
+    el.scanErrorBanner.hidden = false;
+    el.summaryHeading.textContent = 'Dokumen belum berhasil dipindai';
+    el.summaryHeading.setAttribute('aria-describedby', 'scanErrorBanner');
+    el.rescan.textContent = 'Coba lagi';
+    showResultView();
+  };
+
+  const renderDocumentResult = (doc, { sample = false } = {}) => {
     clearErrorAndWarning();
     el.docTypeBadge.textContent = doc.docType || 'Dokumen';
+    el.docTypeBadge.hidden = false;
+    el.summaryHeading.textContent = sample ? 'Ringkasan contoh dokumen' : 'Ringkasan dokumen';
+    el.summaryHeading.removeAttribute('aria-describedby');
+    el.rescan.textContent = 'Pindai dokumen lain';
 
     const clarityMap = {
       clear: { label: 'Terbaca jelas', cls: 'status-chip status-chip--live' },
@@ -202,20 +271,26 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
       el.scanWarningBanner.hidden = false;
     }
 
-    el.summaryText.textContent =
-      doc.summary || 'Dokumen tidak menghasilkan ringkasan. Coba foto ulang di tempat lebih terang.';
+    activeSummary = String(doc.summary || '').trim();
+    el.summaryText.textContent = activeSummary || 'Ringkasan tidak tersedia. Coba foto ulang jika teks kurang jelas.';
     renderKeyDetails(doc.keyDetails);
 
-    activeOriginalText = doc.fullText || doc.summary || '';
-    el.ocrOriginalText.textContent = activeOriginalText || 'Belum ada transkripsi teks.';
-    el.scanStatus.textContent = sourceLabel;
+    activeOriginalText = String(doc.fullText || '').trim();
+    el.ocrOriginalText.textContent = activeOriginalText;
+    el.ocrDetails.hidden = !activeOriginalText;
+    el.readOriginal.disabled = !activeOriginalText;
+    el.copyOcrBtn.disabled = !activeSummary && !activeOriginalText;
+    el.resultContent.hidden = false;
+    el.scanStatus.textContent = '';
 
     showResultView();
 
     const spokenPrefix = doc.warning ? `Perhatian. ${doc.warning}. ` : '';
-    lastSummarySpeechText = `${spokenPrefix}${doc.docType}. ${el.summaryText.textContent}`;
+    lastSummarySpeechText = activeSummary ? `${spokenPrefix}${el.docTypeBadge.textContent}. ${activeSummary}` : '';
+    el.replaySummary.disabled = !lastSummarySpeechText;
+    el.pauseSpeech.disabled = !lastSummarySpeechText && !activeOriginalText;
 
-    if (el.autoReadToggle?.checked !== false) {
+    if (lastSummarySpeechText && el.autoReadToggle?.checked !== false) {
       speech.speak(lastSummarySpeechText);
     }
   };
@@ -227,25 +302,16 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
     el.scannerOverlay.hidden = true;
   };
 
-  const analyzeImagePayload = async ({ dataUrl, mimeType }, sourceLabel) => {
-    if (isScanning) return;
-    clearDemoTimers();
-    clearErrorAndWarning();
-    setBusy(true);
-    setQualityState('idle', 'Sedang membaca isi dokumen dengan Gemini AI...');
-    el.scanStatus.textContent = 'Sedang menganalisis isi dokumen dengan Gemini AI...';
-
-    if (el.voiceGuideToggle?.checked !== false) {
-      speech.speak('Memotret selesai. Sedang membaca isi dokumen.', {
-        interrupt: true,
-        preferAi: false,
-      });
-    }
-
+  const analyzeImagePayload = async ({ dataUrl, mimeType }, version) => {
+    const request = new AbortController();
+    const deadline = setTimeout(() => request.abort(), 30_000);
+    scanRequest = request;
+    el.scanStatus.textContent = 'Sedang membaca dokumen dengan Gemini AI.';
     try {
       const response = await fetch('/api/analyze-document', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: request.signal,
         body: JSON.stringify({
           imageBase64: dataUrl,
           mimeType,
@@ -254,52 +320,27 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
       });
 
       const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.ok) {
-        const msg =
-          payload?.message ||
-          'Gagal menganalisis dokumen di server Gemini API. Coba lagi atau gunakan contoh dokumen.';
-        el.scanErrorBanner.textContent = msg;
-        el.scanErrorBanner.hidden = false;
-        setQualityState('error', msg);
-        el.scanStatus.textContent = 'Pemindaian gagal. Silakan coba foto ulang.';
-        el.docTypeBadge.textContent = 'Gagal memindai';
-        el.clarityBadge.hidden = true;
-        el.summaryText.textContent = msg;
-        el.keyDetailsList.hidden = true;
-        showResultView();
-        if (el.autoReadToggle?.checked !== false) {
-          speech.speak(msg);
-        }
+      if (version !== scanVersion) return;
+      if (!response.ok || !payload?.ok || !payload.result) {
+        showScanError(payload?.message || 'Dokumen gagal dibaca. Pilih Coba lagi untuk mengambil foto baru.');
         return;
       }
 
       vibrate([70, 50, 70]);
       onAiUsed?.();
-      const result = payload.result;
-      setQualityState(
-        result.clarity === 'clear' ? 'ready' : 'warning',
-        result.clarity === 'clear'
-          ? `Dokumen terbaca jelas oleh Gemini (${payload.model}).`
-          : result.warning || 'Sebagian teks buram. Periksa ulang atau foto lebih dekat.',
-      );
-      renderDocumentResult(result, `${sourceLabel} (${payload.model})`);
+      renderDocumentResult(payload.result);
     } catch {
-      const offlineMsg =
-        'Koneksi ke server Gemini API terputus. Periksa internet Anda atau coba Contoh Dokumen.';
-      el.scanErrorBanner.textContent = offlineMsg;
-      el.scanErrorBanner.hidden = false;
-      setQualityState('error', offlineMsg);
-      el.scanStatus.textContent = 'Tidak terhubung ke server.';
-      el.docTypeBadge.textContent = 'Offline';
-      el.clarityBadge.hidden = true;
-      el.summaryText.textContent = offlineMsg;
-      el.keyDetailsList.hidden = true;
-      showResultView();
-      if (el.autoReadToggle?.checked !== false) {
-        speech.speak(offlineMsg);
+      if (version === scanVersion) {
+        showScanError(request.signal.aborted
+          ? 'Pemindaian terlalu lama. Pilih Coba lagi untuk memindai ulang.'
+          : 'Koneksi terputus. Periksa internet, lalu pilih Coba lagi.');
       }
     } finally {
-      setBusy(false);
+      clearTimeout(deadline);
+      if (version === scanVersion) {
+        scanRequest = null;
+        setBusy(false);
+      }
     }
   };
 
@@ -310,36 +351,39 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
       return;
     }
 
-    const shot = captureSourceToJpeg(
-      el.camera,
-      el.camera.videoWidth,
-      el.camera.videoHeight,
-      1400,
-      0.85,
-    );
-    stopCamera();
+    let shot;
+    try {
+      shot = captureSourceToJpeg(el.camera, el.camera.videoWidth, el.camera.videoHeight, 1400, 0.85);
+    } catch {
+      beginScan();
+      showScanError('Foto gagal diambil. Pilih Coba lagi untuk membuka kembali kamera.');
+      setBusy(false);
+      return;
+    }
+    const version = beginScan();
     showPreviewDataUrl(shot.dataUrl);
-    await analyzeImagePayload(shot, 'Hasil pindai kamera via Gemini AI');
+    await analyzeImagePayload(shot, version);
   };
 
   const handleImageFile = async (file) => {
     if (!file || isScanning) return;
+    const version = beginScan();
     if (!file.type.startsWith('image/')) {
-      el.scanErrorBanner.textContent = 'File yang dipilih bukan gambar. Pilih foto JPG, PNG, atau WebP.';
-      el.scanErrorBanner.hidden = false;
-      showResultView();
+      showScanError('Berkas yang dipilih bukan gambar. Pilih Coba lagi, lalu pilih foto JPG, PNG, atau WebP.');
+      setBusy(false);
       return;
     }
-    stopCamera();
     try {
       el.scanStatus.textContent = 'Menyiapkan gambar dokumen...';
       const shot = await imageFileToJpeg(file, 1400, 0.85);
+      if (version !== scanVersion) return;
       showPreviewDataUrl(shot.dataUrl);
-      await analyzeImagePayload(shot, 'Hasil pindai foto via Gemini AI');
+      await analyzeImagePayload(shot, version);
     } catch (err) {
-      el.scanErrorBanner.textContent = err.message || 'Gambar gagal diproses.';
-      el.scanErrorBanner.hidden = false;
-      showResultView();
+      if (version === scanVersion) {
+        showScanError(err.message || 'Gambar gagal diproses. Pilih Coba lagi untuk memilih foto lain.');
+        setBusy(false);
+      }
     }
   };
 
@@ -358,44 +402,53 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
         : assessment.status === 'too-dark' || assessment.status === 'overexposed'
           ? 'warning'
           : 'idle';
-      setQualityState(tone, assessment.message);
-
       if (step.shouldAutoCapture && el.autoCaptureToggle?.checked !== false) {
-        setQualityState('ready', 'Posisi pas dan tajam. Memotret otomatis...');
         await captureFromCameraAndAnalyze();
         return;
       }
 
-      if (step.shouldSpeak && el.voiceGuideToggle?.checked !== false) {
-        speech.speak(assessment.message, { interrupt: false, preferAi: false });
+      const useVoice = el.voiceGuideToggle?.checked !== false;
+      if (!useVoice) el.qualityPlate.setAttribute('aria-live', 'polite');
+      if (step.shouldSpeak && useVoice) {
+        const stream = cameraStream;
+        const spoken = await speech.speak(assessment.message, { interrupt: false, preferAi: false });
+        if (cameraStream !== stream || !stream) return;
+        el.qualityPlate.setAttribute('aria-live', spoken ? 'off' : 'polite');
       }
+      setQualityState(tone, assessment.message);
     }, 700);
   };
 
   el.cameraBtn.addEventListener('click', async () => {
-    clearDemoTimers();
+    if (isScanning || openingCamera) return;
     clearErrorAndWarning();
     if (cameraStream) {
       stopCamera();
-      setQualityState('idle', 'Kamera dimatikan. Pilih pindai kamera atau foto dokumen.');
       el.scanStatus.textContent = 'Kamera dimatikan.';
       return;
     }
 
     if (!navigator.mediaDevices?.getUserMedia) {
       const msg = 'Kamera langsung tidak didukung di browser ini. Gunakan tombol Pilih foto dokumen.';
-      setQualityState('error', msg);
       el.scanStatus.textContent = msg;
       return;
     }
 
+    resetPreview();
+    const version = ++scanVersion;
+    openingCamera = true;
+    el.cameraBtn.disabled = true;
+    el.scanStatus.textContent = 'Menunggu izin kamera.';
     try {
-      el.capturedPreview.hidden = true;
-      el.capturedPreview.src = PLACEHOLDER_PREVIEW_SRC;
-      cameraStream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
         audio: false,
       });
+      if (version !== scanVersion) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      cameraStream = stream;
       el.captureArea.classList.add('is-camera-active');
       el.scannerBox.hidden = false;
       el.scannerBox.classList.add('is-active');
@@ -404,27 +457,25 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
       el.scannerOverlay.hidden = true;
       el.cameraBtn.textContent = 'Matikan kamera';
       el.cameraBtn.classList.remove('btn--primary');
-      el.cameraBtn.setAttribute('aria-pressed', 'true');
       el.captureScanBtn.hidden = false;
       el.captureScanBtn.disabled = false;
-      setQualityState('idle', 'Kamera aktif. Arahkan ke dokumen atau tekan Potret sekarang.');
-      el.scanStatus.textContent = 'Kamera aktif. Arahkan dokumen ke bingkai.';
-      if (el.voiceGuideToggle?.checked !== false) {
-        speech.speak('Kamera aktif. Arahkan kamera ke dokumen.', {
-          interrupt: true,
-          preferAi: false,
-        });
-      }
-      if (window.matchMedia('(max-width: 48rem)').matches) {
-        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-        requestAnimationFrame(() => el.qualityPlate.scrollIntoView({ behavior, block: 'start' }));
-      }
+      el.qualityPlate.setAttribute('aria-live', el.voiceGuideToggle?.checked !== false ? 'off' : 'polite');
+      setQualityState('idle', 'Kamera aktif. Arahkan dokumen ke bingkai.');
+      el.scanStatus.textContent = '';
+      el.qualityPlate.hidden = false;
+      el.captureScanBtn.focus({ preventScroll: true });
+      el.qualityPlate.scrollIntoView({ block: 'start' });
       startQualityLoop();
     } catch {
-      const msg = 'Kamera tidak dapat diakses. Berikan izin kamera atau tekan Pilih foto dokumen.';
-      setQualityState('error', msg);
-      el.scanStatus.textContent = msg;
-      if (el.voiceGuideToggle?.checked !== false) speech.speak(msg, { preferAi: false });
+      if (version !== scanVersion) return;
+      stopCamera();
+      el.scanStatus.textContent = 'Kamera tidak dapat diakses. Izinkan kamera atau pilih foto dokumen.';
+    } finally {
+      if (version === scanVersion) {
+        openingCamera = false;
+        el.cameraBtn.disabled = isScanning;
+        if (!cameraStream) el.cameraBtn.focus();
+      }
     }
   });
 
@@ -463,27 +514,24 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
 
   el.scanDemo.addEventListener('click', () => {
     if (isScanning) return;
-    clearDemoTimers();
-    clearErrorAndWarning();
-    stopCamera();
+    const version = beginScan();
     onLocalUsed?.();
     const selected = SAMPLE_DOCS[el.sampleSelect.value] || SAMPLE_DOCS.appointment;
-    el.scanStatus.textContent = `Menjalankan contoh ${selected.docType}...`;
-    setQualityState('idle', 'Simulasi contoh dokumen tanpa koneksi server.');
-
-    demoTimers.push(
-      setTimeout(() => {
-        vibrate([70, 50, 70]);
-        setQualityState('ready', 'Contoh dokumen selesai dibaca.');
-        renderDocumentResult(selected, 'Hasil contoh dokumen offline');
-      }, 600),
-    );
+    demoTimer = setTimeout(() => {
+      if (version !== scanVersion) return;
+      demoTimer = null;
+      setBusy(false);
+      vibrate([70, 50, 70]);
+      renderDocumentResult(selected, { sample: true });
+    }, 600);
   });
 
   el.replaySummary.addEventListener('click', async () => {
+    if (!lastSummarySpeechText) return;
+    const version = scanVersion;
     el.scanStatus.textContent = 'Menyiapkan suara Bahasa Indonesia...';
-    const textToRead = lastSummarySpeechText || el.summaryText.textContent;
-    const ok = await speech.speak(textToRead);
+    const ok = await speech.speak(lastSummarySpeechText);
+    if (version !== scanVersion) return;
     el.scanStatus.textContent = ok
       ? 'Membacakan ringkasan dalam Bahasa Indonesia.'
       : 'Suara Bahasa Indonesia belum tersedia. Periksa koneksi internet.';
@@ -501,50 +549,39 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
   });
 
   el.readOriginal.addEventListener('click', async () => {
-    const fallback = SAMPLE_DOCS[el.sampleSelect.value]?.fullText || '';
-    const text = activeOriginalText || fallback;
-    if (!text) {
-      el.scanStatus.textContent = 'Belum ada teks lengkap untuk dibacakan.';
-      return;
-    }
+    if (!activeOriginalText) return;
+    const version = scanVersion;
     el.scanStatus.textContent = 'Menyiapkan suara teks lengkap...';
-    const ok = await speech.speak(text);
+    const ok = await speech.speak(activeOriginalText);
+    if (version !== scanVersion) return;
     el.scanStatus.textContent = ok
       ? 'Membacakan teks lengkap dokumen.'
       : 'Suara Bahasa Indonesia belum tersedia. Periksa koneksi internet.';
   });
 
   el.copyOcrBtn.addEventListener('click', async () => {
-    const text = [el.summaryText.textContent, activeOriginalText].filter(Boolean).join('\n\n');
-    if (!text || !navigator.clipboard?.writeText) {
+    const text = [activeSummary, activeOriginalText].filter(Boolean).join('\n\n');
+    if (!text) return;
+    if (!navigator.clipboard?.writeText) {
       el.scanStatus.textContent = 'Salin otomatis tidak didukung browser ini.';
       return;
     }
+    const version = scanVersion;
     try {
       await navigator.clipboard.writeText(text);
-      el.scanStatus.textContent = 'Ringkasan dan teks dokumen disalin ke papan klip.';
+      if (version === scanVersion) el.scanStatus.textContent = 'Hasil dokumen disalin ke papan klip.';
     } catch {
-      el.scanStatus.textContent = 'Gagal menyalin teks.';
+      if (version === scanVersion) el.scanStatus.textContent = 'Gagal menyalin teks.';
     }
   });
 
   el.rescan.addEventListener('click', () => {
-    clearDemoTimers();
-    clearErrorAndWarning();
+    cancelScan();
+    stopCamera();
     speech.stop();
-    activeOriginalText = '';
-    lastSummarySpeechText = '';
-    el.capturedPreview.hidden = true;
-    el.capturedPreview.src = PLACEHOLDER_PREVIEW_SRC;
-    el.scannerBox.hidden = true;
-    el.scannerOverlay.hidden = false;
-    el.docTypeBadge.textContent = 'Dokumen';
-    el.clarityBadge.hidden = true;
-    el.keyDetailsList.hidden = true;
-    el.keyDetailsList.replaceChildren();
-    el.ocrOriginalText.textContent = 'Belum ada teks yang dipindai.';
+    resetResult();
+    resetPreview();
     el.scanStatus.textContent = 'Pilih pindai dengan kamera atau pilih foto dari galeri.';
-    setQualityState('idle', 'Siap memindai. Gunakan tombol kamera atau pilih foto dokumen.');
     showCaptureView();
   });
 
@@ -558,8 +595,14 @@ export function initMode2({ speech, onAiUsed, onLocalUsed }) {
       }
     },
     stop: () => {
-      clearDemoTimers();
+      const working = openingCamera || cameraStream || isScanning;
+      cancelScan();
       stopCamera();
+      if (!el.panel.hidden) speech.stop();
+      if (working) {
+        resetPreview();
+        el.scanStatus.textContent = 'Pilih pindai dengan kamera atau pilih foto dari galeri.';
+      }
     },
   };
 }

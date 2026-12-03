@@ -196,6 +196,7 @@ function initApp() {
 
   // Keyboard shortcuts for fast switching
   document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
     if (e.altKey && e.key === '1') {
       e.preventDefault();
       showMode('vision');

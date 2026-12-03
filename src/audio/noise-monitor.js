@@ -89,6 +89,7 @@ export async function openMicAnalyser({
   lowpassHz = 18000,
   noiseSuppression = true,
   onFrame,
+  onAnalysisState,
 } = {}) {
   if (!navigator.mediaDevices?.getUserMedia) {
     return null;
@@ -134,6 +135,7 @@ export async function openMicAnalyser({
     const freqBuf = new Uint8Array(analyser.frequencyBinCount);
 
     timer = setInterval(() => {
+      if (ctx.state !== 'running') return;
       analyser.getFloatTimeDomainData(timeBuf);
       analyser.getByteFrequencyData(freqBuf);
       onFrame?.({
@@ -143,10 +145,14 @@ export async function openMicAnalyser({
         fftSize: analyser.fftSize,
       });
     }, intervalMs);
+    ctx.onstatechange = () => onAnalysisState?.(ctx.state === 'running');
   }
 
   return {
     stream,
+    get analysisActive() {
+      return ctx?.state === 'running';
+    },
     setFilters({ highpassHz: nextHigh, lowpassHz: nextLow }) {
       if (highPass && typeof nextHigh === 'number') highPass.frequency.value = nextHigh;
       if (lowPass && typeof nextLow === 'number') lowPass.frequency.value = nextLow;
@@ -155,6 +161,7 @@ export async function openMicAnalyser({
       if (timer) clearInterval(timer);
       timer = null;
       stream.getTracks().forEach((t) => t.stop());
+      if (ctx) ctx.onstatechange = null;
       ctx?.close().catch(() => {});
     },
   };

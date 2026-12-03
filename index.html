@@ -96,22 +96,12 @@
     <section id="vision" class="workspace-panel" hidden aria-labelledby="visionTitle">
       <div class="section-head">
         <h2 id="visionTitle" tabindex="-1">Baca dan dengarkan dokumen</h2>
-        <p id="scanStatus" aria-live="polite">Pilih pindai dengan kamera atau pilih foto dari galeri.</p>
+        <p id="scanStatus" tabindex="-1" aria-live="polite">Pilih pindai dengan kamera atau pilih foto dari galeri.</p>
       </div>
 
       <div id="visionCaptureArea" class="primary-stack">
-        <div class="action-pair">
-          <button type="button" id="cameraBtn" class="btn btn--primary btn--large" aria-pressed="false">Pindai dengan kamera</button>
-          <label class="btn btn--large btn--file" for="docFileInput">
-            <span>Pilih foto dokumen</span>
-            <input id="docFileInput" class="file-input-sr" type="file" accept="image/*" capture="environment">
-          </label>
-        </div>
-
-        <button type="button" id="captureScanBtn" class="btn btn--primary btn--large" hidden disabled>Potret sekarang</button>
-
-        <div class="quality-plate" id="qualityPlate" data-quality="idle" role="status" aria-live="polite">
-          <span id="qualityText">Siap memindai. Gunakan tombol kamera atau pilih foto dokumen.</span>
+        <div class="quality-plate" id="qualityPlate" data-quality="idle" role="status" aria-live="polite" hidden>
+          <span id="qualityText"></span>
         </div>
 
         <div class="scanner-box" id="scannerBox" aria-label="Area kamera dan pratinjau dokumen" hidden>
@@ -122,37 +112,47 @@
             <p id="cameraSubhint">Kamera akan memotret otomatis saat gambar tajam.</p>
           </div>
         </div>
+
+        <button type="button" id="captureScanBtn" class="btn btn--primary btn--large" aria-describedby="qualityText" hidden disabled>Potret sekarang</button>
+
+        <div class="action-pair" id="scanSources">
+          <button type="button" id="cameraBtn" class="btn btn--primary btn--large" aria-controls="scannerBox">Pindai dengan kamera</button>
+          <label class="btn btn--large btn--file" for="docFileInput">
+            <span>Pilih foto dokumen</span>
+            <input id="docFileInput" class="file-input-sr" type="file" accept="image/*">
+          </label>
+        </div>
       </div>
 
-      <div id="visionResultPlate" class="result-plate" aria-live="polite" hidden>
+      <div id="visionResultPlate" class="result-plate" hidden>
+        <h3 id="summaryHeading" class="scan-result-heading" tabindex="-1">Ringkasan dokumen</h3>
         <div class="result-head">
           <span class="status-chip" id="docTypeBadge">Dokumen</span>
           <span class="status-chip" id="clarityBadge" hidden>Jelas</span>
         </div>
 
-        <div id="scanWarningBanner" class="warning-banner" role="alert" hidden></div>
-        <div id="scanErrorBanner" class="error-banner" role="alert" hidden></div>
+        <div id="scanWarningBanner" class="warning-banner" hidden></div>
+        <div id="scanErrorBanner" class="error-banner" hidden></div>
 
-        <h3 id="summaryHeading" tabindex="-1" style="margin-bottom:var(--space-xs)">Ringkasan dokumen</h3>
-        <p id="summaryText" class="summary-lead"></p>
+        <div id="scanResultContent" hidden>
+          <p id="summaryText" class="summary-lead"></p>
 
-        <dl id="keyDetailsList" class="detail-list" hidden></dl>
+          <dl id="keyDetailsList" class="detail-list" hidden></dl>
 
-        <div class="action-pair" style="margin-bottom:var(--space-sm)">
-          <button type="button" id="replaySummary" class="btn btn--primary btn--large">Putar ringkasan</button>
-          <button type="button" id="rescan" class="btn btn--large">Pindai dokumen lain</button>
+          <div class="row">
+            <button type="button" id="replaySummary" class="btn btn--primary" disabled>Putar ringkasan</button>
+            <button type="button" id="pauseSpeech" class="btn" disabled>Jeda suara</button>
+            <button type="button" id="readOriginal" class="btn" disabled>Baca teks lengkap</button>
+            <button type="button" id="copyOcrBtn" class="btn" disabled>Salin teks</button>
+          </div>
+
+          <details id="ocrDetails" class="disclosure" hidden>
+            <summary>Lihat teks lengkap hasil OCR</summary>
+            <div id="ocrOriginalText" class="ocr-fulltext"></div>
+          </details>
         </div>
 
-        <div class="row">
-          <button type="button" id="pauseSpeech" class="btn">Jeda suara</button>
-          <button type="button" id="readOriginal" class="btn">Baca teks lengkap</button>
-          <button type="button" id="copyOcrBtn" class="btn">Salin teks</button>
-        </div>
-
-        <details class="disclosure">
-          <summary>Lihat teks lengkap hasil OCR</summary>
-          <div id="ocrOriginalText" class="ocr-fulltext">Belum ada teks yang dipindai.</div>
-        </details>
+        <button type="button" id="rescan" class="btn btn--large scan-retry">Pindai dokumen lain</button>
       </div>
 
       <details class="disclosure">
@@ -222,9 +222,18 @@
             </svg>
             <span>Bacakan balasan</span>
           </button>
+          <button type="button" id="showReply" class="btn btn--large" aria-haspopup="dialog">Tampilkan ke petugas</button>
           <span id="speakStatus" class="helper-line reply-status" aria-live="polite"></span>
         </div>
       </div>
+
+      <dialog id="replyDialog" class="settings-dialog reply-dialog" aria-labelledby="replyDialogTitle">
+        <h2 id="replyDialogTitle" tabindex="-1" autofocus>Pesan untuk petugas</h2>
+        <p id="displayedReply" class="displayed-reply"></p>
+        <form method="dialog">
+          <button type="submit" class="btn btn--primary">Kembali ke balasan</button>
+        </form>
+      </dialog>
 
       <details class="disclosure">
         <summary>Contoh percakapan dan opsi peredam bising</summary>
@@ -246,7 +255,7 @@
     <section id="alerts" class="workspace-panel" hidden aria-labelledby="alertsTitle">
       <div class="section-head">
         <h2 id="alertsTitle" tabindex="-1">Pantau panggilan antrean</h2>
-        <p id="alertMonitorStatus" aria-live="polite">Masukkan nomor antrean Anda, lalu tekan Mulai pantau mikrofon.</p>
+        <p>Masukkan nomor antrean Anda, lalu tekan Mulai pantau mikrofon.</p>
       </div>
 
       <div class="field" style="margin-bottom:var(--space-md)">
@@ -258,6 +267,12 @@
         <button type="button" id="alertListenBtn" class="btn btn--primary btn--large">Mulai pantau mikrofon</button>
         <button type="button" id="stopAlertListenBtn" class="btn btn--large" disabled>Hentikan pemantauan</button>
       </div>
+
+      <div class="monitor-statuses">
+        <p><strong>Antrean</strong><span id="alertMonitorStatus" role="status">Belum dipantau.</span></p>
+        <p><strong>Sirine</strong><span id="sirenMonitorText" role="status">Belum dipantau.</span></p>
+      </div>
+      <p id="queueNotice" class="helper-line monitor-notice" role="status"></p>
 
       <div id="alertScreen" class="alert-plate" tabindex="-1" aria-live="assertive" aria-atomic="true">
         <h3>Siap memantau</h3>
@@ -273,8 +288,7 @@
             <button type="button" id="queueDemo" class="btn">Simulasikan panggilan</button>
             <button type="button" id="sirenDemo" class="btn btn--urgent">Peringatan sirine</button>
           </div>
-          <p id="alertHeardText" class="helper-line" aria-live="polite">Belum ada panggilan suara atau sirine terdeteksi.</p>
-          <span class="trust-item"><i id="alertMicDot" class="live-dot" aria-hidden="true"></i><span id="sirenMonitorText">Detektor sirine dan antrean siap di perangkat.</span></span>
+          <p id="alertHeardText" class="helper-line">Belum ada panggilan suara terdeteksi.</p>
         </div>
       </details>
     </section>
